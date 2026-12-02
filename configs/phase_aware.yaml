@@ -1,0 +1,4276 @@
+# ==============================================================================
+# CAMPAIGN CONFIGURATION: Phase‑Aware Scattering‑Inspired Encoder–Decoders
+# ==============================================================================
+meta:
+  project: "Phase_Aware_Scattering_2026"
+  author: "Ghassen Marrakchi; Basarab Matei"
+  description: |
+    Complete experimental campaign for Phase-Aware Scattering-Inspired 
+    Encoder-Decoders. Covers denoising, segmentation, ablations, SOTA 
+    comparisons, hyperparameter sensitivity, stability, efficiency, and 
+    reproducibility studies.
+  version: "2.0"
+  contact: "ghassen.marrakchi@lipn.univ-paris13.fr"
+
+# ------------------------------------------------------------------------------
+# 1. GLOBAL EXECUTION DEFAULTS
+# ------------------------------------------------------------------------------
+globals:
+  execution:
+    seeds: [0, 1, 2]
+    num_workers: 2
+    dispatch: "internal"
+    cuda: true
+    save_loss: true
+    save_metrics: true
+    save_checkpoints: true
+    save_plots: true
+    save_every: 10
+    log_interval: 10
+    log_mode: "normal"
+    
+  paths:
+    seperate: true
+    root_output: "../../Runs"
+    data: "../../Datasets/Data/RAW"
+    results: "../../Results"
+    run: "../../Runs"
+    models: "../../Models"
+    plots: "../../Plots"
+    log: "../../Runs"
+
+# ------------------------------------------------------------------------------
+# 2. DATASETS REGISTRY
+# ------------------------------------------------------------------------------
+datasets:
+  denoising_bsd_standard:
+    id: "denoising_bsd_standard"
+    type: "denoising_bsd_standard"
+    source: "BSD400/BSD68"
+    params:
+      color: "grayscale"
+      sigma: 25
+      crop_size: 128
+      subset_fraction: 1.0
+    splits: ["train", "val", "test"]
+  isic_segmentation_standard:
+    id: "isic_segmentation_standard"
+    type: "isic_segmentation_standard"
+    source: "ISIC2018"
+    params:
+      color: "rgb"
+      size: [256, 256]
+      subset_fraction: 1.0
+    splits: ["train", "val", "test"]
+
+# ------------------------------------------------------------------------------
+# 3. MODELS REGISTRY
+# ------------------------------------------------------------------------------
+models:
+  # --- CONTRIBUTION VARIANTS ---
+  # ** MODULUS SKIP
+  canonical_invariant_scattering_u_net:  # Bottleneck (H//2^J, W//2^J) | Skip: (H, W) | Phi J | NO BETWEEN LAYERS SUBSAMPLING
+    label: "M2-Inv"
+    type: "canonical_invariant_scattering_u_net"
+    params:
+      # -- Main target Parameters --
+      J: 3
+      L: 8
+      slant: 5e-1
+      gate_hidden_channels: 16
+      base_channels: 32
+      # -- Data and splits dependent Parameters --
+      M: 1
+      N: 1
+      in_channels: 1
+      out_channels: 1
+      interpolation: "bilinear"
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "standard"
+      skip_type: "modulus"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+      warmup: true
+      # -- Other Parameters --
+      eps: 3
+      modulus_subsampling: false
+  canonical_scattering_inspired_dense_u_net:  # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING
+    label: "M2-Dense"
+    type: "canonical_scattering_inspired_dense_u_net"
+    params:
+      # -- Main target Parameters --
+      J: 3
+      L: 8
+      slant: 5e-1
+      gate_hidden_channels: 16
+      base_channels: 32
+      # -- Data and splits dependent Parameters --
+      M: 1
+      N: 1
+      in_channels: 1
+      out_channels: 1
+      interpolation: "bilinear"
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "modulus"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+      warmup: true
+      # -- Other Parameters --
+      eps: 3
+      modulus_subsampling: false
+  canonical_invariant_scattering_subsampled_u_net:  # Bottleneck (H//2^J, W//2^J) | Skip: (H//2^lambda_j, W//2^lambda_j) | Phi J | NO BETWEEN LAYERS SUBSAMPLING
+    label: "M3-M4-Inv"
+    type: "canonical_invariant_scattering_subsampled_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "standard"
+      skip_type: "modulus"
+      skip_subsample_scale_dependent: true
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # ONLY THIS IMPLEMENTATION IS ALLOWED
+  canonical_scattering_inspired_dense_subsampled_u_net:  # Bottleneck (H, W) | Skip: (H//2^lambda_j, W//2^lambda_j) | Phi j | NO BETWEEN LAYERS SUBSAMPLING
+    label: "M3-M4-Dense"
+    type: "canonical_scattering_inspired_dense_subsampled_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "modulus"
+      skip_subsample_scale_dependent: true
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # ONLY THIS IMPLEMENTATION IS ALLOWED
+  # ** COMPLEX SKIP
+  invariant_scattering_complex_skips_u_net: # Bottleneck (H//2^J, W//2^J) | Skip: (H, W) | Phi J | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M5-Inv"
+    type: "invariant_scattering_complex_skips_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "standard"
+      skip_type: "raw"  # <==== ALL COMPLEX VALUES ARE PASSED
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any Implementation is accepted
+  scattering_inspired_dense_complex_skips_u_net: # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M5-Dense"
+    type: "scattering_inspired_dense_complex_skips_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "raw"  # <==== ALL COMPLEX VALUES ARE PASSED
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any Implementation is accepted
+  invariant_scattering_phase_skips_u_net: # Bottleneck (H//2^J, W//2^J) | Skip: (H, W) | Phi J | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M6-Inv-Phase"
+    type: "invariant_scattering_phase_skips_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "standard"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  invariant_scattering_pyramidal_phase_skips_u_net: # Bottleneck (H//2^J, W//2^J) | Skip: (H//2^j, W//2^j) | Phi J | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M6-Inv-Pyramidal"
+    type: "standard_scattering_pyramidal_phase_skips_u_net"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "standard"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: true
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  phase_aware_u_net_standard: # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M6"
+    type: "phase_aware_u_net_standard"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: null
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  phase_aware_u_net_shuffle_all:   # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M7a"
+    type: "phase_aware_u_net_shuffle_all"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: "all"
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  phase_aware_u_net_shuffle_phase:   # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M7b"
+    type: "phase_aware_u_net_shuffle_phase"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: "phase"
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  phase_aware_u_net_shuffle_amplitude:   # Bottleneck (H, W) | Skip: (H, W) | Phi j | NO BETWEEN LAYERS SUBSAMPLING ===== DUE TO COMPLEX, NO REDUCTION OF DIMENSION OF SKIP =====
+    label: "M7c"
+    type: "phase_aware_u_net_shuffle_amplitude"
+    params:
+      # -- Variant defintion Parameters -- <--------------------------------------------
+      smoothing_mode: "scaled"
+      skip_type: "polar"
+      skip_subsample_scale_dependent: false
+      shuffle_mode: "amplitude"
+      # -- Loading Parameters --
+      scattering_implementation: "monolithic" # Any implementation
+  # --- DENOISING SOTA MODELS ---
+  # ** DL
+  dn_cnn:
+    label: "dn_cnn"
+    type: "dn_cnn"
+    params:
+      in_channels: 1
+      out_channels: 1
+      depth: 17
+      n_channels: 64
+      bias: False
+      weights: 
+  swin_ir:
+    label: "swin_ir"
+    type: "swin_ir"
+    params:
+      img_size: 128
+      in_channels: 1
+  # ** WAVELET
+  DSWN:
+    label: "dswn"
+    type: "dswn"
+  # --- SEGMENTATION SOTA MODELS ---
+  # ** DL
+  u_net_standard:
+    label: "u_net_standard"
+    type: "u_net_standard"
+    params:
+      in_channels: 3
+      out_channels: 2
+      base_channels: 64
+      depth: 3
+  trans_u_net:
+    label: "trans_u_net"
+    type: "trans_u_net"
+    params:
+      img_size: 256
+      out_channels: 2
+  swin_u_net:
+    label: "swin_u_net"
+    type: "swin_u_net"
+    params:
+      img_size: 256
+      out_channels: 2
+      zero_head: True
+      vis: False
+  # ** WAVELET
+  wavelet_u_net:
+    label: "wavelet_u_net"
+    type: "wavelet_u_net"
+    params:
+      in_channels: 3
+      out_channels: 2
+      conv_depths: [64, 128, 256, 512, 1024]
+
+# ------------------------------------------------------------------------------
+# 4. LOSSES REGISTRY
+# ------------------------------------------------------------------------------
+losses:
+  l1_standard: 
+    type: "l1_standard"
+    params: 
+      reduction: "mean"
+  l1_phase_standard: 
+    type: "l1_phase_standard"
+    params: 
+      l1_reduction: "mean"
+      lambda_phase_align: 0.5
+      lambda_phase_tv: 0.5
+  dice_ce_standard: 
+    type: "dice_ce_standard"
+    params: 
+      ce_class_rescale: null
+      ce_reduction: "mean"
+      lambda_dice: 0.5
+      lambda_ce: 0.5
+  dice_ce_phase_standard: 
+    type: "dice_ce_phase_standard"
+    params: 
+      ce_class_rescale: null
+      ce_reduction: "mean"
+      lambda_dice: 0.5
+      lambda_ce: 0.5
+      lambda_phase_align: 0.5
+      lambda_phase_tv: 0.5
+
+# ------------------------------------------------------------------------------
+# 5. METRICS REGISTRY
+# ------------------------------------------------------------------------------
+metrics:
+  restoration_metrics_standard: 
+    type: "restoration_metrics_standard"
+    params: 
+      data_range: 1.0
+      include_lpips: False
+  segmentation_metrics_standard: 
+    type: "segmentation_metrics_standard"
+    params: 
+      seg_task: "binary"
+      seg_num_classes: 1
+      seg_metrics: "dice,iou,precision,recall,hausdorff"
+      seg_averages: "micro,macro"
+      seg_threshold: 0.5
+      seg_ignore_index: None
+  stability_metrics_standard: 
+    type: "stability_metrics_standard"
+    params: {}
+  scattering_metrics_standard: 
+    type: "scattering_metrics_standard"
+    params: 
+      scat_check_frame: True
+  efficiency_metrics_standard: 
+    type: "efficiency_metrics_standard"
+    params: {}
+
+# ------------------------------------------------------------------------------
+# 6. OPTIMIZERS REGISTRY
+# ------------------------------------------------------------------------------
+optimizers:
+  adam_standard: 
+    type: "adam_standard"
+    params: 
+      adam_lr: 1e-3
+      adam_betas: [0.9, 0.999]
+  adam_weight_decay: 
+    type: "adam_weight_decay"
+    params: 
+      adam_lr: 1e-3
+      adam_betas: [0.9, 0.999]
+      adam_weight_decay: 0.0
+
+# ------------------------------------------------------------------------------
+# 7. PROFILERS REGISTRY
+# ------------------------------------------------------------------------------
+profilers:
+  data_profiler_standard: 
+    type: "data_profiler_standard"
+    params: 
+      max_samples: 2000
+  model_profiler_standard: 
+    type: "model_profiler_standard"
+    params: 
+      input_shape: [1, 256, 256]
+      device: "cuda"
+
+# ------------------------------------------------------------------------------
+# 8. STUDY REGISTRY
+# ------------------------------------------------------------------------------
+studies:
+  # ====================>>>>> Phase 0: System Audit <<<<<====================
+  - name: "S0a_System_Profiling_to_denoising"
+    description: "Generate the Physics & Cost report (Parameters, Latency, Receptive Field, Spectral Decay)."
+    template:
+      pattern: "profiling_pattern_standard"
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            train_set: "BSD400"
+            test_set: "BSD68"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      profilers:
+        data_profiler_standard:
+          id: "data_profiler_standard"
+          type: "data_profiler_standard"
+          params: 
+            max_samples: 2000
+        model_profiler_standard:
+          id: "model_profiler_standard"
+          type: "model_profiler_standard"
+          params: 
+            input_shape: [1, 128, 128]
+            device: "cuda"
+      phases:
+        train:
+          epochs: 0
+          batch_size: 1
+        val: null
+        test: null
+    grid:
+      models.main: [
+        # --- BSD CASES ---
+        # ** BASELINE
+        {
+          id: u_net_standard,
+          label: "M1",
+          type: "u_net_standard",
+          params:{
+            in_channels: 1,
+            out_channels: 1,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+        # ** CONTRIBUTION MODELS
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_subsampled_u_net,
+          label: "M3-M4-Inv",
+          type: "canonical_invariant_scattering_subsampled_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_subsampled_u_net,
+          label: "M3-M4-Dense",
+          type: "canonical_scattering_inspired_dense_subsampled_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_pyramidal_phase_skips_u_net,
+          label: "M6-Inv-Pyramidal",
+          type: "invariant_scattering_pyramidal_phase_skips_u_net",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_all,
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_all,
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_phase,
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_phase,
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_amplitude,
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_amplitude,
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params:{
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        # ** SOTA MODELS
+        {
+          id: wavelet_u_net,
+          label: "M8",
+          type: "wavelet_u_net",
+          params:{
+            in_channels: 1,
+            out_channels: 1,
+            base_channels: 64,
+            depth: 4,
+            wavelet: "haar",
+          }
+        },
+        {
+          id: spectral_u_net,
+          label: "M9",
+          type: "spectral_u_net",
+          params:{
+            in_channels: 1,
+            out_channels: 1,
+            base_channels: 64,
+            depth: 4,
+          }
+        },
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params:{
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: /nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth,
+          }
+        },
+      ]
+  
+  - name: "S0b_System_Profiling_to_segmentation"
+    description: "Generate the Physics & Cost report (Parameters, Latency, Receptive Field, Spectral Decay)."
+    template:
+      pattern: "profiling_pattern_standard"
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      profilers:
+        data_profiler_standard:
+          id: "data_profiler_standard"
+          type: "data_profiler_standard"
+          params: 
+            max_samples: 2000
+        model_profiler_standard:
+          id: "model_profiler_standard"
+          type: "model_profiler_standard"
+          params: 
+            input_shape: [3, 256, 256]
+            device: "cuda"
+      phases:
+        train:
+          epochs: 0
+          batch_size: 1
+        val: null
+        test: null
+    grid:
+      models.main: [
+        # --- ISIC CASES ---
+        # ** BASELINE
+        {
+          id: u_net_standard,
+          label: "M1",
+          type: "u_net_standard",
+          params:{
+            in_channels: 1,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+        # ** CONTRIBUTION MODELS
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_subsampled_u_net,
+          label: "M3-M4-Inv",
+          type: "canonical_invariant_scattering_subsampled_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_subsampled_u_net,
+          label: "M3-M4-Dense",
+          type: "canonical_scattering_inspired_dense_subsampled_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_pyramidal_phase_skips_u_net,
+          label: "M6-Inv-Pyramidal",
+          type: "invariant_scattering_pyramidal_phase_skips_u_net",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_all,
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_all,
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_phase,
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_phase,
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_amplitude,
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: phase_aware_u_net_shuffle_amplitude,
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params:{
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "bilinear",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        # ** SOTA MODELS
+        {
+          id: wavelet_u_net,
+          label: "M8",
+          type: "wavelet_u_net",
+          params:{
+            in_channels: 3,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+            wavelet: "haar",
+          }
+        },
+        {
+          id: spectral_u_net,
+          label: "M9",
+          type: "spectral_u_net",
+          params:{
+            in_channels: 3,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params:{
+            in_channels: 3,
+            out_channels: 2,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: /nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth,
+          }
+        },
+      ]
+  
+  - name: "S0c_System_Profiling_to_denoising_EXTERNAL"
+    description: "Generate the Physics & Cost report (Parameters, Latency, Receptive Field, Spectral Decay)."
+    template:
+      pattern: "profiling_pattern_standard"
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            train_set: "BSD400"
+            test_set: "BSD68"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      profilers:
+        data_profiler_standard:
+          id: "data_profiler_standard"
+          type: "data_profiler_standard"
+          params: 
+            max_samples: 2000
+        model_profiler_standard:
+          id: "model_profiler_standard"
+          type: "model_profiler_standard"
+          params: 
+            input_shape: [1, 128, 128]
+            device: "cuda"
+      phases:
+        train:
+          epochs: 0
+          batch_size: 1
+        val: null
+        test: null
+    grid:
+      models.main: [
+        # --- BSD CASES ---
+        # ** SOTA MODELS
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params: {
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: "external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth",
+          }
+        },
+        {
+          id: "swin_ir",
+          label: "swin_ir",
+          type: "swin_ir",
+          params: {
+            img_size: 128,
+            in_channels: 1,
+            weights: "external/swin_ir/model_zoo/004_grayDN_DFWB_s128w8_SwinIR-M_noise25.pth",
+          }
+        },
+        {
+          id: "dswn",
+          label: "dswn",
+          type: "dswn",
+          params: {}
+        },
+      ]
+  
+  - name: "S0d_System_Profiling_to_segmentation_EXTERNAL"
+    description: "Generate the Physics & Cost report (Parameters, Latency, Receptive Field, Spectral Decay)."
+    template:
+      pattern: "profiling_pattern_standard"
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      profilers:
+        data_profiler_standard:
+          id: "data_profiler_standard"
+          type: "data_profiler_standard"
+          params: 
+            max_samples: 2000
+        model_profiler_standard:
+          id: "model_profiler_standard"
+          type: "model_profiler_standard"
+          params: 
+            input_shape: [3, 256, 256]
+            device: "cuda"
+      phases:
+        train:
+          epochs: 0
+          batch_size: 1
+        val: null
+        test: null
+    grid:
+      models.main: [
+        # --- ISIC CASES ---
+        # ** SOTA MODELS
+        {
+          id: u_net_standard,
+          label: "u_net_standard",
+          type: "u_net_standard",
+          params: {
+            in_channels: 3,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+        {
+          id: "trans_u_net",
+          label: "trans_u_net",
+          type: "trans_u_net",
+          params: {
+            img_size: 256,
+            out_channels: 2,
+            weights: "external/TransUNet/pretrained_ckpt/R50+ViT-B_16.npz",
+          }
+        },
+        {
+          id: "swin_u_net",
+          label: "swin_u_net",
+          type: "swin_u_net",
+          params: {
+            img_size: 256,
+            in_channels: 3,
+            out_channels: 2,
+            weights: "external/swin_unet/pretrained_ckpt/swin_tiny_patch4_window7_224.pth",
+          }
+        },
+        {
+          id: "wavelet_u_net",
+          label: "wavelet_u_net",
+          type: "wavelet_u_net",
+          params: {
+            in_channels: 3,
+            out_channels: 2,
+            conv_depths: [64, 128, 256, 512, 1024],
+          }
+        },
+      ]
+
+  # ====================>>>>> Phase 1: Baseline Comparison <<<<<====================
+  - name: "S1a_TEST_Denoising_Baseline"
+    description: "Standard U-Net baseline in denoising."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params: {
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: "external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth",
+          }
+        },
+      ]
+
+  - name: "S1a_FINE_TUNE_Denoising_Baseline"
+    description: "Standard U-Net baseline in denoising."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "swin_ir",
+          label: "swin_ir",
+          type: "swin_ir",
+          params: {
+            img_size: 128,
+            in_channels: 1,
+            weights: "external/swin_ir/model_zoo/004_grayDN_DFWB_s128w8_SwinIR-M_noise25.pth",
+          }
+        },
+      ]
+
+  - name: "S1b_TRAIN_Segmentation_Baseline"
+    description: "Standard U-Net baseline in segmentation."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 8
+        val:
+          batch_size: 8
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: u_net_standard,
+          label: "u_net_standard",
+          type: "u_net_standard",
+          params: {
+            in_channels: 3,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+      ]
+    
+  - name: "S1b_FINE_TUNE_Segmentation_Baseline"
+    description: "Standard U-Net baseline in segmentation."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "trans_u_net",
+          label: "trans_u_net",
+          type: "trans_u_net",
+          params: {
+            img_size: 256,
+            out_channels: 2,
+            weights: "external/TransUNet/pretrained_ckpt/R50+ViT-B_16.npz",
+          }
+        },
+        {
+          id: "swin_u_net",
+          label: "swin_u_net",
+          type: "swin_u_net",
+          params: {
+            img_size: 256,
+            in_channels: 3,
+            out_channels: 2,
+            weights: "external/swin_unet/pretrained_ckpt/swin_tiny_patch4_window7_224.pth",
+          }
+        },
+      ]
+
+  - name: "S1c_Denoising_Wavelets_Baseline"
+    description: "Wavelet-Based Methods baseline in denoising."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 8
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "dswn",
+          label: "dswn",
+          type: "dswn",
+          params: {}
+        },
+      ]
+
+  - name: "S1d_Segmentation_Wavelets_Baseline"
+    description: "Wavelet-Based Methods baseline in segmentation."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 8
+        val:
+          batch_size: 8
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "wavelet_u_net",
+          label: "wavelet_u_net",
+          type: "wavelet_u_net",
+          params: {
+            in_channels: 3,
+            out_channels: 2,
+            conv_depths: [64, 128, 256, 512, 1024],
+          }
+        },
+      ]
+  
+  # ====================>>>>> Phase 2: Internal Ablation <<<<<====================
+  - name: "S2a_Denoising_Scattering_Internal_Ablation"
+    description: "Evaluate scattering variants on Denoising tasks."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: true
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_betas: [0.9, 0.999]
+      models:
+        main: {}
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+            # -- Other Parameters --
+            eps: 3,
+            modulus_subsampling: false,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_subsampled_u_net,
+          label: "M3-M4-Inv",
+          type: "canonical_invariant_scattering_subsampled_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_subsampled_u_net,
+          label: "M3-M4-Dense",
+          type: "canonical_scattering_inspired_dense_subsampled_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+        {
+          id: invariant_scattering_pyramidal_phase_skips_u_net,
+          label: "M6-Inv-Pyramidal",
+          type: "invariant_scattering_pyramidal_phase_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+          }
+        },
+      ]
+      optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S2b_Segmentation_Scattering_Internal_Ablation"
+    description: "Evaluate scattering variants on segmentation tasks."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: true
+      data: 
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: canonical_invariant_scattering_u_net,
+          label: "M2-Inv",
+          type: "canonical_invariant_scattering_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+            # -- Other Parameters --
+            eps: 3,
+            modulus_subsampling: false,
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_u_net,
+          label: "M2-Dense",
+          type: "canonical_scattering_inspired_dense_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: canonical_invariant_scattering_subsampled_u_net,
+          label: "M3-M4-Inv",
+          type: "canonical_invariant_scattering_subsampled_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: canonical_scattering_inspired_dense_subsampled_u_net,
+          label: "M3-M4-Dense",
+          type: "canonical_scattering_inspired_dense_subsampled_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "modulus",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_complex_skips_u_net,
+          label: "M5-Inv",
+          type: "invariant_scattering_complex_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: scattering_inspired_dense_complex_skips_u_net,
+          label: "M5-Dense",
+          type: "scattering_inspired_dense_complex_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "raw",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_phase_skips_u_net,
+          label: "M6-Inv-Phase",
+          type: "invariant_scattering_phase_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: invariant_scattering_pyramidal_phase_skips_u_net,
+          label: "M6-Inv-Pyramidal",
+          type: "invariant_scattering_pyramidal_phase_skips_u_net",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "standard",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        },
+        {
+          id: phase_aware_u_net_standard,
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params:{
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+          }
+        }
+      ]
+      optimizer.main.params.adam_lr: [1.0e-4, 5.0e-5]
+
+  # ====================>>>>> Phase 3: Structure Shuffling <<<<<====================
+  - name: "S3a_Denoising_Structure_Shuffling"
+    description: "Verify performance comes from the structure of the phase, not just parameter count, in denoising case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models:
+        main: {}
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_all",
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_phase",
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_amplitude",
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+      ]
+
+  - name: "S3b_Segmentation_Structure_Shuffling"
+    description: "Verify performance comes from the structure of the phase, not just parameter count, in segmentation case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_all",
+          label: "M7a",
+          type: "phase_aware_u_net_shuffle_all",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "all",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_phase",
+          label: "M7b",
+          type: "phase_aware_u_net_shuffle_phase",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "phase",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+        {
+          id: "phase_aware_u_net_shuffle_amplitude",
+          label: "M7c",
+          type: "phase_aware_u_net_shuffle_amplitude",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 4,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: "amplitude",
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+      ]
+    
+  # ====================>>>>> Phase 4: Phase Regularization <<<<<====================
+  - name: "S4a_Denoising_Phase_Regularization"
+    description: "Measure impact of enforcing explicit phase alignment, in denoising."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      models: 
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params: 
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_phase_standard" 
+          type: "l1_phase_standard"
+          params: 
+            l1_reduction: "mean"
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      loss.main.params.lambda_phase_tv: [0, 1.0e-2, 2.5e-1]
+      loss.main.params.lambda_phase_align: [0, 5.0e-2, 2.5e-1]
+
+  - name: "S4b_Segmentation_Phase_Regularization"
+    description: "Measure impact of enforcing explicit phase alignment, in segmentation."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_phase_standard
+          type: "dice_ce_phase_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      loss.main.params.lambda_phase_tv: [0, 1.0e-2, 2.5e-1]
+      loss.main.params.lambda_phase_align: [0, 5.0e-2, 2.5e-1]
+
+  # ====================>>>>> Phase 5: Sensitivity Analysis <<<<<====================
+  - name: "S5a_D_Denoising_Scale_Sensitivity"
+    description: "Analyze dependence on the scattering scale parameter J, in denoising context"
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models: 
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.J: [2, 3, 4]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5a_S_Segmentation_Scale_Sensitivity"
+    description: "Analyze dependence on the scattering scale parameter J, in segmentation context"
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      models: 
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.J: [2, 3, 4]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5b_D_Denoising_Orientation_Sensitivity"
+    description: "Analyze dependence on the scattering orientation parameter L, in denoising case"
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.L: [4, 8, 16]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5b_S_Segmentation_Orientation_Sensitivity"
+    description: "Analyze dependence on the scattering orientation parameter L, in segmentation case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            slant: 5e-1
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.L: [4, 8, 16]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+    
+  - name: "S5c_D_Denoising_Slant_Sensitivity"
+    description: "Analyze dependence on the scattering slant parameter, in denoising"
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.slant: [0.0, 0.5, 1.0]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5c_S_Segmentation_Slant_Sensitivity"
+    description: "Analyze dependence on the scattering slant parameter, in segmentation"
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            gate_hidden_channels: 16
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.slant: [0.0, 0.5, 1.0]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5d_D_Denoising_Capacity_Sensitivity"
+    description: "Fairness check against U-Net (Parameter/FLOPs parity), in denoising case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.base_channels: [32, 64, 128]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+  
+  - name: "S5d_S_Segmentation_Capacity_Sensitivity"
+    description: "Fairness check against U-Net (Parameter/FLOPs parity), in segmentation case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            gate_hidden_channels: 16
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.base_channels: [32, 64, 128]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5e_D_Denoising_Gating_Sensitivity"
+    description: "Analyze the Phase Gating mechanism, in denoising case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 128
+            N: 128
+            in_channels: 1
+            out_channels: 1
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized"
+            warmup: true
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.gate_hidden_channels: [16, 32, 64]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  - name: "S5e_S_Segmentation_Gating_Sensitivity"
+    description: "Analyze the Phase Gating mechanism, in segmentation case."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+        physics:
+          id: "scattering_metrics_standard"
+          params:
+            include_frame_error: false
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      models:
+        main:
+          id: "phase_aware_u_net_standard"
+          label: "M6"
+          type: "phase_aware_u_net_standard"
+          params:
+            # -- Main target Parameters --
+            J: 3
+            L: 8
+            slant: 5e-1
+            base_channels: 32
+            # -- Data and splits dependent Parameters --
+            M: 256
+            N: 256
+            in_channels: 3
+            out_channels: 2
+            interpolation: "nearest"
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled"
+            skip_type: "polar"
+            skip_subsample_scale_dependent: false
+            shuffle_mode: null
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic"
+            warmup: true
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main.params.gate_hidden_channels: [16, 32, 64]
+      # optimizer.main.params.adam_lr: [1.0e-3, 5.0e-4]
+
+  # ====================>>>>> Phase 6: Noise Robustness <<<<<====================
+  
+  - name: "S6a_Denoising_Data_Efficiency"
+    description: "Prove Inductive Bias benefit in low-data regimes for denoising."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        restoration:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0  # Assumes normalized [0,1] data
+            include_lpips: false # Recommended for SOTA comparison (S7a)
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params: {
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: "external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth",
+          }
+        },
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            skip_type: "polar",
+            subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+      ]
+      data.main.params.subset_fraction: [0.1, 0.25, 0.5, 1.0]
+
+  - name: "S6b_Segmentation_Data_Efficiency"
+    description: "Prove Inductive Bias benefit in low-data regimes for segmentation."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        segmentation:
+          id: "segmentation_metrics_standard"
+          params:
+            seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+            seg_num_classes: 2  # 1 output class implies binary probability
+            seg_metrics: "dice,iou,hausdorff" 
+            seg_averages: "micro,macro"
+            seg_threshold: 0.5
+      data:
+        main:
+          id: "isic_segmentation_standard"
+          type: "isic_segmentation_standard"
+          source: "ISIC2018"
+          params:
+            color: "rgb"
+            size: [256, 256]
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-4
+            adam_betas: [0.9, 0.999]
+      loss:
+        main:
+          id: dice_ce_standard
+          type: "dice_ce_standard"
+          params:
+            ce_class_rescale: null
+            ce_reduction: "mean"
+            lambda_dice: 0.5
+            lambda_ce: 0.5
+      phases:
+        train:
+          epochs: 200
+          batch_size: 4
+        val:
+          batch_size: 4
+        test:
+          batch_size: 1
+    grid:
+      models.main: [
+        {
+          id: "u_net_standard",
+          type: "u_net_standard",
+          params:{
+            in_channels: 3,
+            out_channels: 2,
+            base_channels: 64,
+            depth: 3,
+          }
+        },
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 256,
+            N: 256,
+            in_channels: 3,
+            out_channels: 2,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            skip_type: "polar",
+            subsample_scale_dependent: true,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "monolithic",
+            warmup: true,
+          }
+        },
+      ]
+      data.main.params.subset_fraction: [0.1, 0.25, 0.5, 1.0]
+
+  # ====================>>>>> Phase 7: SOTA Benchmarking <<<<<====================
+  # - name: "S7a_Denoising_SOTA_Benchmarking"
+  #   description: "Compare against external state-of-the-art, for denoising"
+  #   template:
+  #     pattern: "supervised_pattern_standard"
+  #     metrics:
+  #       restoration:
+  #         id: restoration_metrics_standard
+  #         type: "restoration_metrics_standard"
+  #         params: 
+  #           data_range: 1.0
+  #           include_lpips: True
+  #     data:
+  #       main:
+  #         id: "denoising_bsd_standard"
+  #         type: "denoising_bsd_standard"
+  #         source: "BSD400/BSD68"
+  #         params:
+  #           color: "grayscale"
+  #           train_set: "BSD400"
+  #           test_set: "BSD68"
+  #           sigma: 25
+  #           crop_size: 128
+  #         splits: ["train", "val", "test"]
+  #     optimizer:
+  #       main:
+  #         id: "adam_standard" 
+  #         type: "adam_standard"
+  #         params: 
+  #           adam_lr: 1e-3
+  #           adam_betas: [0.9, 0.999]
+  #     loss: 
+  #       main: 
+  #         id: "l1_standard"
+  #         type: "l1_standard"
+  #         params: 
+  #           reduction: "mean"
+  #     phases:
+  #       train:
+  #         epochs: 1
+  #         batch_size: 16
+  #       val:
+  #         batch_size: 1
+  #       test:
+  #         batch_size: 1
+  #   grid:
+  #     models.main: [
+  #       {
+  #         id: u_net_standard,
+  #         label: "M1",
+  #         type: "u_net_standard",
+  #         params: {
+  #           in_channels: 1,
+  #           out_channels: 1,
+  #           base_channels: 64,
+  #           depth: 3,
+  #         }
+  #       },
+  #       {
+  #         id: "phase_aware_u_net_standard",
+  #         label: "M6",
+  #         type: "phase_aware_u_net_standard",
+  #         params: {
+  #           # -- Main target Parameters --
+  #           J: 3,
+  #           L: 8,
+  #           slant: 5e-1,
+  #           gate_hidden_channels: 16,
+  #           base_channels: 32,
+  #           # -- Data and splits dependent Parameters --
+  #           M: 128,
+  #           N: 128,
+  #           in_channels: 1,
+  #           out_channels: 1,
+  #           interpolation: "nearest",
+  #           # -- Variant defintion Parameters --
+  #           smoothing_mode: "scaled",
+  #           skip_type: "polar",
+  #           skip_subsample_scale_dependent: false,
+  #           shuffle_mode: null,
+  #           # -- Loading Parameters --
+  #           scattering_implementation: "vectorized",
+  #           warmup: true,
+  #         }
+  #       },
+  #       {
+  #         id: "swin_ir",
+  #         label: "swin_ir",
+  #         type: "swin_ir",
+  #         params: {
+  #           img_size: 128,
+  #           in_channels: 1,
+  #         }
+  #       },
+  #     ]
+
+  # - name: "S7b_Segmentationg_SOTA_Benchmarking"
+  #   description: "Compare against Vision Transformers, in segmentation context"
+  #   template:
+  #     pattern: "supervised_pattern_standard"
+  #     metrics:
+  #       segmentation:
+  #         id: "segmentation_metrics_standard"
+  #         params:
+  #           seg_task: "binary"  # ISIC is binary (Lesion vs Bg)
+  #           seg_num_classes: 2  # 1 output class implies binary probability
+  #           seg_metrics: "dice,iou,hausdorff" 
+  #           seg_averages: "micro,macro"
+  #           seg_threshold: 0.5
+  #     data:
+  #       main:
+  #         id: "isic_segmentation_standard"
+  #         type: "isic_segmentation_standard"
+  #         source: "ISIC2018"
+  #         params:
+  #           color: "rgb"
+  #           size: [256, 256]
+  #         splits: ["train", "val", "test"]
+  #     optimizer:
+  #       main:
+  #         id: "adam_standard" 
+  #         type: "adam_standard"
+  #         params: 
+  #           adam_lr: 1e-4
+  #           adam_betas: [0.9, 0.999]
+  #     loss:
+  #       main:
+  #         id: dice_ce_standard
+  #         type: "dice_ce_standard"
+  #         params:
+  #           ce_class_rescale: null
+  #           ce_reduction: "mean"
+  #           lambda_dice: 0.5
+  #           lambda_ce: 0.5
+  #     phases:
+  #       train:
+  #         epochs: 1
+  #         batch_size: 16
+  #       val:
+  #         batch_size: 16
+  #       test:
+  #         batch_size: 1
+  #   grid:
+  #     models.main: [
+  #       {
+  #         id: u_net_standard,
+  #         label: "M1",
+  #         type: "u_net_standard",
+  #         params: {
+  #           in_channels: 3,
+  #           out_channels: 2,
+  #           base_channels: 64,
+  #           depth: 3,
+  #         }
+  #       },
+  #       {
+  #         id: "phase_aware_u_net_standard",
+  #         label: "M6",
+  #         type: "phase_aware_u_net_standard",
+  #         params: {
+  #           # -- Main target Parameters --
+  #           J: 3,
+  #           L: 8,
+  #           slant: 5e-1,
+  #           gate_hidden_channels: 16,
+  #           base_channels: 32,
+  #           # -- Data and splits dependent Parameters --
+  #           M: 256,
+  #           N: 256,
+  #           in_channels: 3,
+  #           out_channels: 2,
+  #           interpolation: "bilinear",
+  #           # -- Variant defintion Parameters --
+  #           smoothing_mode: "scaled",
+  #           skip_type: "polar",
+  #           skip_subsample_scale_dependent: false,
+  #           shuffle_mode: null,
+  #           # -- Loading Parameters --
+  #           scattering_implementation: "vectorized",
+  #           warmup: true,
+  #           # -- Other Parameters --
+  #           eps: 3,
+  #           modulus_subsampling: false,
+  #         }
+  #       },
+
+  #     ]
+
+  # ====================>>>>> Phase 8: Noise <<<<<====================
+  - name: "S8a_Denoising_Robustness"
+    description: "Test adaptability to varying noise levels."
+    template:
+      pattern: "supervised_pattern_standard"
+      metrics:
+        fidelity:
+          id: "restoration_metrics_standard"
+          params:
+            data_range: 1.0
+            include_lpips: False  # Crucial: Perceptual quality often degrades faster than PSNR with high noise
+        error:
+          id: "mae_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      loss: 
+        main: 
+          id: "l1_standard"
+          type: "l1_standard"
+          params: 
+            reduction: "mean"
+      phases:
+        train:
+          epochs: 200
+          batch_size: 16
+        val:
+          batch_size: 1
+        test:
+          batch_size: 1
+    grid:
+      data.main.params.sigma: [15, 25, 50]
+      models.main: [
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: "dswn",
+          label: "dswn",
+          type: "dswn",
+          params: {}
+        },
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params: {
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: "external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth",
+          }
+        },
+      ]
+
+  - name: "S8b_Denoising_Stability"
+    description: "Quantify invariance to input rotation (Inference Only)."
+    template:
+      pattern: "stability_pattern"
+      metrics:
+        stability:
+          id: "stability_metrics_standard"
+          params: {}
+      data:
+        main:
+          id: "denoising_bsd_standard"
+          type: "denoising_bsd_standard"
+          source: "BSD400/BSD68"
+          params:
+            color: "grayscale"
+            sigma: 25
+            crop_size: 128
+            subset_fraction: 1.0
+          splits: ["train", "val", "test"]
+      optimizer:
+        main:
+          id: "adam_standard" 
+          type: "adam_standard"
+          params: 
+            adam_lr: 1e-3
+            adam_betas: [0.9, 0.999]
+      phases:
+        train: null
+        val: null
+        test: {}
+    overrides:
+      execution: {seeds: [0]}
+    grid:
+      data.main.params.fixed_rotation: [0.0, 15.0, 30.0, 45.0, 90.0]
+      models.main: [
+        {
+          id: "phase_aware_u_net_standard",
+          label: "M6",
+          type: "phase_aware_u_net_standard",
+          params: {
+            # -- Main target Parameters --
+            J: 3,
+            L: 8,
+            slant: 5e-1,
+            gate_hidden_channels: 16,
+            base_channels: 32,
+            # -- Data and splits dependent Parameters --
+            M: 128,
+            N: 128,
+            in_channels: 1,
+            out_channels: 1,
+            interpolation: "nearest",
+            # -- Variant defintion Parameters --
+            smoothing_mode: "scaled",
+            skip_type: "polar",
+            skip_subsample_scale_dependent: false,
+            shuffle_mode: null,
+            # -- Loading Parameters --
+            scattering_implementation: "vectorized",
+            warmup: true,
+          }
+        },
+        {
+          id: "dswn",
+          label: "dswn",
+          type: "dswn",
+          params: {}
+        },
+        {
+          id: dn_cnn,
+          label: "dn_cnn",
+          type: "dn_cnn",
+          params: {
+            in_channels: 1,
+            out_channels: 1,
+            depth: 17,
+            n_channels: 64,
+            bias: True,
+            weights: "external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth",
+          }
+        },
+      ]

@@ -1,0 +1,95 @@
+# ==============================================================================
+# CAMPAIGN CONFIGURATION TEMPLATE
+# ==============================================================================
+meta:
+  project: "Project_Name"       # e.g., "Journal_Submission_2025"
+  author: "Agent_or_User"
+  description: "Global definition of the campaign."
+
+# ------------------------------------------------------------------------------
+# 1. GLOBAL EXECUTION DEFAULTS
+# ------------------------------------------------------------------------------
+globals:
+  execution:
+    seeds: [0, 1, 2]
+    num_workers: 4
+    dispatch: "internal"
+    cuda: true
+    save_loss: true
+    save_metrics: true
+    save_checkpoints: true
+    save_plots: true
+    save_every: 10
+    log_interval: 10
+    log_mode: "normal"
+    
+  paths:
+    # The Worker MUST create this directory on startup
+    # The worker MUST consider adding a campaign folder
+    seperate: false
+    root_output: "experiments"
+    data: "data"
+    results: null
+    run: null
+    models: null
+    plots: null
+    log: null
+
+# ------------------------------------------------------------------------------
+# 2. DATASETS REGISTRY
+# ------------------------------------------------------------------------------
+datasets:
+  dataset_id:
+    type: "type_id"       # e.g. "denoising"
+    source: "source_name"
+    params: {}
+    preprocess: {}
+    train_augmentation: {}
+    val_test_augmentation: {}
+
+# ------------------------------------------------------------------------------
+# 3. MODELS REGISTRY
+# ------------------------------------------------------------------------------
+models:
+  model_id:
+    name: "Display Name"
+    type: "architecture_type"
+    params:
+      param_1: value
+      param_2: value
+
+# ------------------------------------------------------------------------------
+# 4. LOSSES REGISTRY
+# ------------------------------------------------------------------------------
+losses:
+  loss_id:
+    type: "loss_type"
+    params: {}
+
+# ------------------------------------------------------------------------------
+# 5. OPTIMIZERS REGISTRY
+# ------------------------------------------------------------------------------
+optimizers:
+  optim_id:
+    type: "optimizer_type"
+    params: {}
+
+# ------------------------------------------------------------------------------
+# 6. STUDY REGISTRY
+# ------------------------------------------------------------------------------
+studies:
+  - name: "Study_Name"
+    description: "Description"
+    template:
+      pattern: "pattern_name"
+      data: {main: {id: "dataset_id"}}
+      models: {main: {id: "model_id"}}
+      loss: {main: {id: "loss_id"}}
+      optimizer: {main: {id: "optim_id"}}
+      phases:
+        training: {epochs: 100, batch_size: 16, early_stopping: false}
+        validation: true
+        test: false
+    grid:
+      # Dot-notation overrides
+      models.main.params.param_1: [val1, val2]

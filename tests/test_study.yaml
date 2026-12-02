@@ -1,0 +1,22 @@
+meta:
+  project: "StudyTestProj"
+  name: "SoloStudy"
+  description: "Testing Study Mode"
+
+overrides:
+  execution:
+    dispatch: "external"
+    seeds: [99, 108]
+    num_workers: 2
+  paths:
+    seperate: true
+    root_output: "./test_outputs"
+
+template:
+  pattern: "supervised"
+  training:
+    epochs: 5
+    optimizer: {id: "sgd", lr: 0.1}
+
+grid:
+  training.optimizer.lr: [0.5, 0.1]

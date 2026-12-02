@@ -1,0 +1,45 @@
+meta:
+  project: "Model_Verification"
+  study_name: "PhaseAware_Check"
+  project_description: "PhaseAware_Check"
+  exp_id: "999"
+
+execution:
+  seeds: [1001]
+  num_workers: 0 # Sequential for debugging
+  cuda: True
+  save_metrics: False # Skip untested metrics
+
+paths:
+  root_output: "./test_outputs"
+  data: "./data"
+
+core:
+  pattern: "supervised"
+  data:
+    train:
+      id: "synthetic"
+      params: { size: 20, channels: 3, height: 128, width: 128 }
+    val:
+      id: "synthetic"
+      params: { size: 4 }
+  models:
+    main:
+      id: "phase_aware_unet"
+      variant: "standard"
+      params:
+        J: 3
+        L: 8
+        in_channels: 3
+        base_channels: 32
+        skip_type: "polar" # Tests M6
+        scattering_implementation: "vectorized"
+        out_complex_structure: "polar"
+        warmup: False
+  optimizer:
+    main: { id: "adam", params: { lr: 0.001 } }
+  loss:
+    main: { id: "mse" }
+  phases:
+    training: { max_epochs: 1 }
+

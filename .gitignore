@@ -1,0 +1,72 @@
+# --- Bytecode and Compiled Files ---
+# Python's intermediate compiled files
+*.pyc
+__pycache__/
+
+# Compiled extensions
+*.so
+*.dylib
+*.dll
+
+# --- Testing and Coverage ---
+# pytest cache
+.pytest_cache/
+.tox/
+.mypy_cache/
+
+# Coverage testing artifacts
+.coverage
+htmlcov/
+.coverage.*
+
+# --- Environment and Dependency Management ---
+# Virtual Environment directories
+# Common venv names
+venv/
+env/
+.venv/
+.env/
+TREE
+
+# Dependency installers
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Build Artifacts and Distribution ---
+# Setuptools/Wheel distribution build directories
+build/
+dist/
+
+# Egg archives
+*.egg
+*.egg-info/
+
+# --- Operating System and Editor Files ---
+# Linux/OS X trash files
+*~
+.DS_Store
+.Trashes
+Thumbs.db
+
+# Editor/IDE temporary/config files
+.vscode/ 
+
+# --- Execution Files ---
+# Logs
+log/
+.log/
+*.log
+
+# --- Local and Sensitive Files ---
+# Local settings or configuration files
+local_settings.py
+.secret
+.apikey
+__TRASH/
+
+# --- Git Worktrees ---
+.worktrees/
+
+# --- Sphinx build ---
+docs/_build/
+TREE.txt

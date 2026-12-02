@@ -1,0 +1,84 @@
+meta:
+  project: "Metric_Integrity_Check"
+  study_name: "Verification_Suite"
+  project_description: "Validation of Restoration, Stability, Scattering, and Efficiency metrics."
+  exp_id: "999"
+  
+execution:
+  seeds: [1001]
+  num_workers: 0        # Safe mode for metric debugging
+  dispatch: "sequential"
+  cuda: True            # Test device placement for MetricCollection
+  save_metrics: True
+  log_mode: "normal"
+
+paths:
+  seperate: false
+  root_output: "./test_outputs"
+
+core:
+  pattern: "supervised"
+  
+  # 1. DATA: Use a small synthetic set to verify shapes
+  data:
+    train:
+      id: "synthetic"
+      params:
+        size: 100
+        channels: 3
+        height: 64
+        width: 64
+    val:
+      id: "synthetic"
+      params:
+        size: 20
+
+  # 2. MODELS: Ensure your model returns a dict with 'features_ref' and 'scattering_coeffs'
+  # if you are testing Stability and Scattering metrics.
+  models:
+    main:
+      id: "mlp" # or your concrete research model
+
+  # 3. METRICS: Injecting your new real-world metrics
+  metrics:
+    # Restoration: PSNR & SSIM
+    restoration_quality:
+      id: "restoration"
+      variant: "standard"
+      params:
+        rest_data_range: 1.0
+        rest_include_lpips: False # Set True to test download/loading
+    
+    # Scattering: Physics-based properties
+    physics_check:
+      id: "scattering"
+      variant: "physics"
+      params:
+        scat_check_frame: True
+        
+    # Stability: Invariance tracking
+    # NOTE: Ensure your forward_pass returns 'features_ref' and 'features_pert'
+    invariance:
+      id: "stability"
+      variant: "standard"
+      
+    # Efficiency: Performance tracking
+    performance:
+      id: "efficiency"
+      variant: "standard"
+
+  loss:
+    main:
+      id: "mse"
+
+  optimizer:
+    main:
+      id: "weight_decay_adam"
+      params:
+        adam_lr: 0.0001
+
+  phases:
+    training:
+      max_epochs: 2
+    validation: True
+    test: False

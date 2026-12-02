@@ -1,0 +1,46 @@
+No passed fuse_bias parameter value. Switching to default 'False'.
+No passed fuse_bias parameter value. Switching to default 'False'.
+No passed upsample_bias parameter value. Switching to default 'False'.
+No passed upsample_bias parameter value. Switching to default 'False'.
+No passed activation parameter value. Switching to default 'relu'.
+No passed activation parameter value. Switching to default 'relu'.
+No passed warmup parameter value. Switching to default 'False'.
+No passed warmup parameter value. Switching to default 'False'.
+No passed eps parameter value. Switching to default '1e-6'.
+No passed eps parameter value. Switching to default '1e-6'.
+No passed modulus_subsampling parameter value. Switching to default 'False'.
+No passed fuse_bias parameter value. Switching to default 'False'.
+Unsupported operator aten::pad encountered 7 time(s)
+Unsupported operator aten::fft_fft2 encountered 4 time(s)
+Unsupported operator aten::mul encountered 30 time(s)
+Unsupported operator aten::fft_ifft2 encountered 5 time(s)
+Unsupported operator aten::real encountered 3 time(s)
+Unsupported operator aten::view_as_real encountered 2 time(s)
+Unsupported operator aten::pow encountered 6 time(s)
+Unsupported operator aten::add encountered 6 time(s)
+Unsupported operator aten::sqrt encountered 3 time(s)
+Unsupported operator aten::repeat_interleave encountered 2 time(s)
+Unsupported operator aten::abs encountered 3 time(s)
+Unsupported operator aten::angle encountered 3 time(s)
+Unsupported operator aten::linalg_vector_norm encountered 2 time(s)
+Unsupported operator aten::div encountered 1 time(s)
+Unsupported operator aten::sigmoid encountered 3 time(s)
+The following submodules of the model were never called during the trace of the graph. They may be unused, or they were accessed by direct calls to .forward() or via other python methods. In the latter case they will have zeros for statistics, though their statistics will still contribute to their parent calling module.
+encoder.bank
+Unsupported operator aten::sub encountered 1 time(s)
+/nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages/thop/vision/calc_func.py:53: UserWarning: This API is being deprecated
+  warnings.warn("This API is being deprecated")
+Unsupported operator aten::repeat encountered 1 time(s)
+Unsupported operator aten::pad encountered 13 time(s)
+Unsupported operator aten::mv encountered 13 time(s)
+Unsupported operator aten::dot encountered 13 time(s)
+Unsupported operator aten::expand_as encountered 13 time(s)
+Unsupported operator aten::div encountered 14 time(s)
+Unsupported operator aten::prelu encountered 28 time(s)
+Unsupported operator prim::PythonOp.AFB2D encountered 3 time(s)
+Unsupported operator aten::add encountered 10 time(s)
+Unsupported operator prim::PythonOp.SFB2D encountered 3 time(s)
+Unsupported operator aten::tanh encountered 2 time(s)
+Unsupported operator aten::sub encountered 1 time(s)
+The following submodules of the model were never called during the trace of the graph. They may be unused, or they were accessed by direct calls to .forward() or via other python methods. In the latter case they will have zeros for statistics, though their statistics will still contribute to their parent calling module.
+model.model.BottleNeck, model.model.BottleNeck.0, model.model.BottleNeck.0.conv2d, model.model.BottleNeck.0.conv2d.0, model.model.BottleNeck.0.conv2d.0.activation, model.model.BottleNeck.0.conv2d.0.conv2d, model.model.BottleNeck.0.conv2d.0.conv2d.module, model.model.BottleNeck.0.conv2d.0.pad, model.model.BottleNeck.0.conv2d.1, model.model.BottleNeck.0.conv2d.1.conv2d, model.model.BottleNeck.0.conv2d.1.conv2d.module, model.model.BottleNeck.0.conv2d.1.pad, model.model.BottleNeck.1, model.model.BottleNeck.1.conv2d, model.model.BottleNeck.1.conv2d.0, model.model.BottleNeck.1.conv2d.0.activation, model.model.BottleNeck.1.conv2d.0.conv2d, model.model.BottleNeck.1.conv2d.0.conv2d.module, model.model.BottleNeck.1.conv2d.0.pad, model.model.BottleNeck.1.conv2d.1, model.model.BottleNeck.1.conv2d.1.conv2d, model.model.BottleNeck.1.conv2d.1.conv2d.module, model.model.BottleNeck.1.conv2d.1.pad, model.model.BottleNeck.2, model.model.BottleNeck.2.conv2d, model.model.BottleNeck.2.conv2d.0, model.model.BottleNeck.2.conv2d.0.activation, model.model.BottleNeck.2.conv2d.0.conv2d, model.model.BottleNeck.2.conv2d.0.conv2d.module, model.model.BottleNeck.2.conv2d.0.pad, model.model.BottleNeck.2.conv2d.1, model.model.BottleNeck.2.conv2d.1.conv2d, model.model.BottleNeck.2.conv2d.1.conv2d.module, model.model.BottleNeck.2.conv2d.1.pad, model.model.BottleNeck.3, model.model.BottleNeck.3.conv2d, model.model.BottleNeck.3.conv2d.0, model.model.BottleNeck.3.conv2d.0.activation, model.model.BottleNeck.3.conv2d.0.conv2d, model.model.BottleNeck.3.conv2d.0.conv2d.module, model.model.BottleNeck.3.conv2d.0.pad, model.model.BottleNeck.3.conv2d.1, model.model.BottleNeck.3.conv2d.1.conv2d, model.model.BottleNeck.3.conv2d.1.conv2d.module, model.model.BottleNeck.3.conv2d.1.pad, model.model.D1.conv2d.module, model.model.D2.conv2d.module, model.model.D3.conv2d.module, model.model.D4.conv2d.module, model.model.D5.conv2d.module, model.model.E1.conv2d.module, model.model.E2.conv2d.module, model.model.E3.conv2d.module, model.model.E4.conv2d.module, model.model.S1.conv2d.module, model.model.S2.conv2d.module, model.model.S3.conv2d.module, model.model.S4.conv2d.module

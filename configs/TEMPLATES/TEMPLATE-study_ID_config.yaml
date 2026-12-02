@@ -1,0 +1,84 @@
+# ==============================================================================
+# STUDY BLOCK TEMPLATE
+# ==============================================================================
+# This block goes inside the 'studies' list of the Campaign Config.
+# It defines ONE coherent set of experiments (fixed architecture + variations).
+
+meta:
+  project: "Project_Name"       # e.g., "Journal_Submission_2025"
+  author: "Agent_or_User"
+  project_description: "Global definition of the campaign."
+  name: "Study_ID"                # e.g., "E1_Denoising_Ablation"
+  description: "Brief description of the scientific goal."
+
+# ----------------------------------------------------------------------------
+# A. STUDY-LEVEL OVERRIDES (Optional)
+# ----------------------------------------------------------------------------
+# Override global defaults for this specific study.
+overrides:
+  execution:
+    seeds: [0, 1, 2]
+    num_workers: 4
+    dispatch: "internal"
+    cuda: true
+    save_loss: true
+    save_metrics: true
+    save_checkpoints: true
+    save_plots: true
+    save_every: 10
+    log_interval: 10
+    log_mode: "normal"
+    
+  paths:
+    # The Worker MUST create this directory on startup
+    # The worker MUST consider adding a study folder
+    seperate: false
+    root_output: "experiments/Project_Name"
+    data: "data"
+    results: null
+    run: null
+    models: null
+    plots: null
+    log: null
+
+# ----------------------------------------------------------------------------
+# B. THE FIXED COMPOSITION (The "Controls")
+# ----------------------------------------------------------------------------
+# Defines the components that remain CONSTANT (unless swept by the grid).
+template:
+  pattern: "pattern_id"         # e.g., "denoising_standard"
+  
+  # 1. Phases definition 
+  phases:
+    training: {}
+    validation: true
+    test: false
+
+  # 2. Component Composition (References IDs from Master Registries)
+  data:
+    main: {id: "dataset_id", params: {sigma: 25}}
+  
+  models:
+    main: {id: "model_id"} 
+    
+  optimizer:
+    main: {id: "optim_id"} # LR usually defined in grid, but can have default here
+
+  loss:
+    main: {id: "loss_id"}
+
+# ----------------------------------------------------------------------------
+# C. THE HYPERPARAMETER GRID (The Search Space)
+# ----------------------------------------------------------------------------
+# The Launcher computes the Cartesian Product of these lists.
+# Keys use dot-notation to target fields in the 'template'.
+grid:
+  # Example 1: Comparing multiple model architectures
+  models.main.id: ["M1", "M2", "M6"]
+  
+  # Example 2: Sweeping Learning Rate (Marginalization)
+  optimizer.main.lr: [1.0e-3, 5.0e-4]
+  
+  # Example 3: Sweeping a specific parameter inside a component
+  models.main.params.dropout: [0.1, 0.5]
+  data.main.params.subset_fraction: [0.1, 1.0]

@@ -1,0 +1,77 @@
+# ==============================================================================
+# ATOMIC RUN CONFIGURATION (Generated)
+# ==============================================================================
+meta:
+  project: "Project_Name"       # e.g., "Journal_Submission_2025"
+  author: "Agent_or_User"
+  project_description: "Global definition of the campaign."
+  study_name: "Study_ID"                # e.g., "E1_Denoising_Ablation"
+  study_description: "Brief description of the scientific goal."
+  exp_id: "001"
+  # Traceability: Which grid values produced this file?
+  grid_params:
+    optimizer.main.lr: 0.0001
+    models.main.params.dropout: 0.5
+
+# ------------------------------------------------------------------------------
+# 2. CONCRETE EXECUTION CONTEXT (Merged Master + Study)
+# ------------------------------------------------------------------------------
+execution:
+  seeds: [0, 1, 2]
+  num_workers: 4
+  dispatch: "internal"
+  cuda: true
+  save_loss: true
+  save_metrics: true
+  save_checkpoints: true
+  save_plots: true
+  save_every: 10
+  log_interval: 10
+  log_mode: "normal"
+
+# ------------------------------------------------------------------------------
+# 2. CONCRETE PATHS (Resolved)
+# ------------------------------------------------------------------------------
+paths:
+  # The Worker MUST create this directory on startup
+  seperate: false
+  root_output: "experiments/Project_Name/"
+  data: "data"
+  results: null
+  run: null
+  models: null
+  plots: null
+  log: null
+
+# ------------------------------------------------------------------------------
+# 3. CONCRETE COMPOSITION (Merged Template + Grid Selection)
+# ------------------------------------------------------------------------------
+core:
+  pattern: "supervised"
+  
+  phases:
+    training: {epochs: 100, batch_size: 16, early_stopping: false}
+    validation: true
+    test: false
+
+  data:
+    main:
+      id: "dataset_name"
+      split: "train"
+      params:
+        fraction: 1.0
+  
+  models:
+    main:
+      id: "model_name"
+      params:
+        dropout: 0.5        # INJECTED from Grid
+        
+  optimizer:
+    main:
+      id: "adam"
+      lr: 0.0001            # INJECTED from Grid
+      
+  loss:
+    main:
+      id: "cross_entropy"

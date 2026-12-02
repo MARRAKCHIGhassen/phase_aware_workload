@@ -1,0 +1,105 @@
+# ==============================================================================
+# DEBUG MASTER CONFIGURATION: Pipeline & Value Verification
+# ==============================================================================
+meta:
+  project: "Debug_Pipeline_Check"
+  author: "Research_Team"
+  description: "Fast sanity check to verify pipeline flow, logging, and parameter propagation."
+
+# ------------------------------------------------------------------------------
+# 1. GLOBAL DEFAULTS (Minimal for Speed)
+# ------------------------------------------------------------------------------
+defaults:
+  execution:
+    # DEBUG: Run only 1 seed to save time
+    seeds: [0]
+    device: "cuda"
+    gpu_id: 0
+    num_workers: 0          # 0 workers = main process only (easier debugging)
+    save_checkpoints: false # Don't fill disk with debug artifacts
+    save_every: 1
+    log_interval: 1         # Log every step to see immediate output
+
+  paths:
+    root_output: "./experiments/debug"
+    data_source: "./data"
+
+# ------------------------------------------------------------------------------
+# 2. DATASETS (Simplified)
+# ------------------------------------------------------------------------------
+datasets:
+  bsd_denoising:
+    type: "denoising"
+    source: "BSD400+BSD68"
+    params:
+      sigma: 25
+    preprocess:
+      to_grayscale: true
+      normalize_range: [0.0, 1.0]
+      train_val_split:
+        train_fraction: 0.9
+        val_fraction: 0.1
+        seed: 0
+    train_augmentation:
+      random_crop: {size: [128, 128]}
+    val_test_augmentation: {}
+    noise:
+      type: "gaussian"
+      normalize_sigma: true
+
+# ------------------------------------------------------------------------------
+# 3. MODELS (Just M6 for testing)
+# ------------------------------------------------------------------------------
+models:
+  M6:
+    name: "Scattering_Inspired_DTCWT_PhaseAware"
+    type: "scattering_inspired_dtcwt_phase"
+    params:
+      scattering_type: "scale_dependent"
+      wavelet_family: "Morlet"
+      J: 2                 # Reduced J for faster build
+      orders: [1, 2]
+      dtcwt_backbone: true
+      skip_type: "phase_aware"
+      gating_kernel_size: 3
+      base_channels: 32    # Reduced channels for faster forward pass
+
+# ------------------------------------------------------------------------------
+# 4. LOSSES
+# ------------------------------------------------------------------------------
+losses:
+  l1_loss:
+    type: "denoising_l1"
+    params: {}
+
+# ------------------------------------------------------------------------------
+# 5. OPTIMIZERS
+# ------------------------------------------------------------------------------
+optimizers:
+  adam:
+    type: "adam"
+    params:
+      betas: [0.9, 0.999]
+      weight_decay: 0.0
+
+# ------------------------------------------------------------------------------
+# 6. STUDIES (The Debug Experiment)
+# ------------------------------------------------------------------------------
+studies:
+  - name: "Debug_M6_Flow"
+    description: "Single run to verify M6 loads and trains."
+    template:
+      pattern: "denoising_standard"
+      data: {main: {id: "bsd_denoising", params: {sigma: 25}}}
+      loss: {main: {id: "l1_loss"}}
+      optimizer: {main: {id: "adam"}}
+      models: {main: {id: "M6"}}
+      
+      # Controls duration and memory for debug
+      training:
+        epochs: 1
+        batch_size: 2
+
+    grid:
+      # Simple Grid: 2 LRs to ensure Launcher generates multiple folders correctly
+      optimizer.main.lr: [1.0e-3, 5.0e-4]

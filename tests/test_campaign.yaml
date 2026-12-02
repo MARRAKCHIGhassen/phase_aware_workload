@@ -1,0 +1,41 @@
+meta:
+  project: "VerificationProject"
+  description: "End-to-End Pipeline Verification"
+
+globals:
+  execution:
+    # "external" stops the runner from training, just generates files
+    dispatch: "external" 
+    seeds: [42, 34]
+    num_workers: 1
+    cuda: False
+  paths:
+    # This will create a folder 'test_outputs' in your current directory
+    seperate: true
+    root_output: "./test_outputs" 
+
+studies:
+  - name: "Study_Alpha"
+    description: "Testing Grid Expansion"
+    template:
+      pattern: "supervised"
+      training:
+        epochs: 1
+        optimizer: 
+          id: "adam"
+          lr: 0.001 
+    grid:
+      # This should generate 2 experiments: lr=0.01 and lr=0.001
+      training.optimizer.lr: [0.01, 0.001]
+  - name: "Study_BETA"
+    description: "Testing Grid Expansion"
+    template:
+      pattern: "supervised"
+      training:
+        epochs: 1
+        optimizer: 
+          id: "adam"
+          lr: 0.001 
+    grid:
+      # This should generate 2 experiments: lr=0.01 and lr=0.001
+      training.optimizer.lr: [0.01, 0.001]

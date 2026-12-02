@@ -1,0 +1,673 @@
+Requirement already satisfied: thop in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (0.1.1.post2209072238)
+Requirement already satisfied: torch in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from thop) (2.5.1)
+Requirement already satisfied: filelock in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (3.20.2)
+Requirement already satisfied: typing-extensions>=4.8.0 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (4.15.0)
+Requirement already satisfied: networkx in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (3.6.1)
+Requirement already satisfied: jinja2 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (3.1.6)
+Requirement already satisfied: fsspec in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (2025.12.0)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.4.127 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.127)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.4.127 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.127)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.4.127 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.127)
+Requirement already satisfied: nvidia-cudnn-cu12==9.1.0.70 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (9.1.0.70)
+Requirement already satisfied: nvidia-cublas-cu12==12.4.5.8 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.5.8)
+Requirement already satisfied: nvidia-cufft-cu12==11.2.1.3 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (11.2.1.3)
+Requirement already satisfied: nvidia-curand-cu12==10.3.5.147 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (10.3.5.147)
+Requirement already satisfied: nvidia-cusolver-cu12==11.6.1.9 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (11.6.1.9)
+Requirement already satisfied: nvidia-cusparse-cu12==12.3.1.170 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.3.1.170)
+Requirement already satisfied: nvidia-nccl-cu12==2.21.5 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (2.21.5)
+Requirement already satisfied: nvidia-nvtx-cu12==12.4.127 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.127)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.4.127 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (12.4.127)
+Requirement already satisfied: triton==3.1.0 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (3.1.0)
+Requirement already satisfied: sympy==1.13.1 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from torch->thop) (1.13.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from sympy==1.13.1->torch->thop) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from jinja2->torch->thop) (3.0.3)
+Requirement already satisfied: fvcore in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (0.1.5.post20221221)
+Requirement already satisfied: Pillow in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (12.1.0)
+Requirement already satisfied: iopath>=0.1.7 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (0.1.10)
+Requirement already satisfied: numpy in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (2.4.1)
+Requirement already satisfied: pyyaml>=5.1 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (6.0.3)
+Requirement already satisfied: tabulate in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (0.10.0)
+Requirement already satisfied: termcolor>=1.1 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (3.2.0)
+Requirement already satisfied: tqdm in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (4.67.1)
+Requirement already satisfied: yacs>=0.1.6 in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from fvcore) (0.1.8)
+Requirement already satisfied: portalocker in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from iopath>=0.1.7->fvcore) (3.2.0)
+Requirement already satisfied: typing-extensions in /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/lib/python3.11/site-packages (from iopath>=0.1.7->fvcore) (4.15.0)
+--- Ensuring Package is Installed ---
+Obtaining file:///nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: phase_aware
+  Building editable for phase_aware (pyproject.toml): started
+  Building editable for phase_aware (pyproject.toml): finished with status 'done'
+  Created wheel for phase_aware: filename=phase_aware-0.1.0.dev0-0.editable-py3-none-any.whl size=4348 sha256=4d1ff6deb9bb0fa3576014890a03eb4c65c6f0e7bcf6edb678416b85087ae1ed
+  Stored in directory: /tmp/pip-ephem-wheel-cache-gels1mi7/wheels/4a/73/56/689ec6cf1bd41530a8815c0daefbb92496cd4a18f040ec1c22
+Successfully built phase_aware
+Installing collected packages: phase_aware
+  Attempting uninstall: phase_aware
+    Found existing installation: phase_aware 0.1.0.dev0
+    Uninstalling phase_aware-0.1.0.dev0:
+      Successfully uninstalled phase_aware-0.1.0.dev0
+Successfully installed phase_aware-0.1.0.dev0
+--- Debug Info ---
+Allocated GPUs: 1
+Active Python: /nfs/homes/ghassen.marrakchi/Environments/ENV-Frame_theoritical/bin/python
+------------------
+********************* CAMPAIGN *********************
+********* Phase_Aware_Scattering_2026 *********
+********* DIR : Phase_Aware_Scattering_2026 *********
+****************************************************
+$$$$$$$$$$$$$$$ STATUS $$$$$$$$$$$$$$$
+$$ 	> Seed=0
+$$ 	> Device=cuda - CUDA ACTIVATED
+$$ 	> Torch Toolkit=2.5.1+cu124
+$$ 	> Cuda=12.4
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+# ======= M6 ==============
+{'core': {'data': {'main': {'id': 'denoising_bsd_standard',
+                            'params': {'color': 'grayscale',
+                                       'crop_size': 128,
+                                       'sigma': 25,
+                                       'subset_fraction': 1.0},
+                            'source': 'BSD400/BSD68',
+                            'splits': ['train', 'val', 'test'],
+                            'type': 'denoising_bsd_standard'}},
+          'loss': {'main': {'id': 'l1_standard',
+                            'params': {'reduction': 'mean'},
+                            'type': 'l1_standard'}},
+          'metrics': {'error': {'id': 'mae_standard', 'params': {}},
+                      'physics': {'id': 'scattering_metrics_standard',
+                                  'params': {'include_frame_error': True}},
+                      'restoration': {'id': 'restoration_metrics_standard',
+                                      'params': {'data_range': 1.0,
+                                                 'include_lpips': False}}},
+          'models': {'main': {'id': 'phase_aware_u_net_standard',
+                              'label': 'M6',
+                              'params': {'J': 3,
+                                         'L': 8,
+                                         'M': 128,
+                                         'N': 128,
+                                         'base_channels': 32,
+                                         'gate_hidden_channels': 16,
+                                         'in_channels': 1,
+                                         'interpolation': 'nearest',
+                                         'out_channels': 1,
+                                         'scattering_implementation': 'vectorized',
+                                         'shuffle_mode': None,
+                                         'skip_subsample_scale_dependent': False,
+                                         'skip_type': 'polar',
+                                         'slant': '5e-1',
+                                         'smoothing_mode': 'scaled'},
+                              'type': 'phase_aware_u_net_standard'}},
+          'optimizer': {'main': {'id': 'adam_standard',
+                                 'params': {'adam_betas': [0.9, 0.999],
+                                            'adam_lr': 0.001},
+                                 'type': 'adam_standard'}},
+          'pattern': 'supervised_pattern_standard',
+          'phases': {'test': {'batch_size': 1},
+                     'train': {'batch_size': 16, 'epochs': 200},
+                     'val': {'batch_size': 1}}},
+ 'execution': {'cuda': True,
+               'dispatch': 'internal',
+               'log_interval': 10,
+               'log_mode': 'normal',
+               'num_workers': 2,
+               'save_checkpoints': True,
+               'save_every': 10,
+               'save_loss': True,
+               'save_metrics': True,
+               'save_plots': True,
+               'seeds': [0, 1, 2]},
+ 'grid_params': {'models.main': {'id': 'phase_aware_u_net_standard',
+                                 'label': 'M6',
+                                 'params': {'J': 3,
+                                            'L': 8,
+                                            'M': 128,
+                                            'N': 128,
+                                            'base_channels': 32,
+                                            'gate_hidden_channels': 16,
+                                            'in_channels': 1,
+                                            'interpolation': 'nearest',
+                                            'out_channels': 1,
+                                            'scattering_implementation': 'vectorized',
+                                            'shuffle_mode': None,
+                                            'skip_subsample_scale_dependent': False,
+                                            'skip_type': 'polar',
+                                            'slant': '5e-1',
+                                            'smoothing_mode': 'scaled'},
+                                 'type': 'phase_aware_u_net_standard'},
+                 'optimizer.main.params.adam_lr': 0.001},
+ 'meta': {'exp_id': '016',
+          'project': 'Phase_Aware_Scattering_2026',
+          'project_description': 'Complete experimental campaign for '
+                                 'Phase-Aware Scattering-Inspired \n'
+                                 'Encoder-Decoders. Covers denoising, '
+                                 'segmentation, ablations, SOTA \n'
+                                 'comparisons, hyperparameter sensitivity, '
+                                 'stability, efficiency, and \n'
+                                 'reproducibility studies.\n',
+          'study_description': 'Evaluate scattering variants on Denoising '
+                               'tasks.',
+          'study_name': 'S2a_Denoising_Scattering_Internal_Ablation'},
+ 'paths': {'data': '/nfs/homes/ghassen.marrakchi/Datasets/Data/RAW',
+           'log': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'models': '/nfs/homes/ghassen.marrakchi/Models/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'plots': '/nfs/homes/ghassen.marrakchi/Plots/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'results': '/nfs/homes/ghassen.marrakchi/Results/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'root_output': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'run': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S2a_Denoising_Scattering_Internal_Ablation/016',
+           'seperate': True}}
+/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/S2a_Denoising_Scattering_Internal_Ablation/016/seed_0/attempt_2/epoch200_global005000.pth
+{'J': 3,
+ 'L': 8,
+ 'M': 128,
+ 'N': 128,
+ 'base_channels': 32,
+ 'gate_hidden_channels': 16,
+ 'in_channels': 1,
+ 'interpolation': 'nearest',
+ 'out_channels': 1,
+ 'scattering_implementation': 'vectorized',
+ 'shuffle_mode': None,
+ 'skip_subsample_scale_dependent': False,
+ 'skip_type': 'polar',
+ 'slant': '5e-1',
+ 'smoothing_mode': 'scaled'}
+PhaseAwareUNet(
+  (encoder): StandardVectorizedScattering2DEncoder(M=128, N=128, J=3, L=8, smoothing_mode=scaled, outputs=('S', 'W'), out_type=dict, out_structure=scale, out_complex_structure=polar, 
+  (bottleneck): Conv2d(601, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+  (decoder): ScatteringUNetDecoder(
+    (blocks): ModuleList(
+      (0-2): 3 x PhaseAwareUpsampleBlock(
+        (gate_net): NoSecondReLuDoubleConv2DLayer(
+          (double_conv): Sequential(
+            (0): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False, padding_mode=reflect)
+            (1): BatchNorm2d(16, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+            (3): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False, padding_mode=reflect)
+          )
+        )
+        (fuse_conv): DoubleConv2DLayer(
+          (double_conv): Sequential(
+            (0): Conv2d(48, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+            (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (2): ReLU(inplace=True)
+            (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+            (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+            (5): ReLU(inplace=True)
+          )
+        )
+      )
+    )
+    (final): Conv2d(32, 1, kernel_size=(1, 1), stride=(1, 1), bias=False)
+  )
+)
+
+--- Model Profiling Report ---
+total_params_M           :     0.2635
+gmacs                    :     4.3243
+gflops_approx            :     8.6487
+gflops_fvcore            :     4.3180
+latency_ms               :     6.7888
+peak_memory_mb           :   747.1919
+throughput_fps           :   147.3012
+activation_sparsity      :     0.0000
+# ======= DNCNN ==============
+{'core': {'data': {'main': {'id': 'denoising_bsd_standard',
+                            'params': {'color': 'grayscale',
+                                       'crop_size': 128,
+                                       'sigma': 25,
+                                       'subset_fraction': 1.0},
+                            'source': 'BSD400/BSD68',
+                            'splits': ['train', 'val', 'test'],
+                            'type': 'denoising_bsd_standard'}},
+          'loss': {'main': {'id': 'l1_standard',
+                            'params': {'reduction': 'mean'},
+                            'type': 'l1_standard'}},
+          'metrics': {'error': {'id': 'mae_standard', 'params': {}},
+                      'restoration': {'id': 'restoration_metrics_standard',
+                                      'params': {'data_range': 1.0,
+                                                 'include_lpips': False}}},
+          'models': {'main': {'id': 'dn_cnn',
+                              'label': 'dn_cnn',
+                              'params': {'bias': True,
+                                         'depth': 17,
+                                         'in_channels': 1,
+                                         'n_channels': 64,
+                                         'out_channels': 1,
+                                         'weights': 'external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth'},
+                              'type': 'dn_cnn'}},
+          'optimizer': {'main': {'id': 'adam_standard',
+                                 'params': {'adam_betas': [0.9, 0.999],
+                                            'adam_lr': '1e-3'},
+                                 'type': 'adam_standard'}},
+          'pattern': 'supervised_pattern_standard',
+          'phases': {'test': {'batch_size': 1},
+                     'train': {'batch_size': 16, 'epochs': 1},
+                     'val': {'batch_size': 1}}},
+ 'execution': {'cuda': True,
+               'dispatch': 'internal',
+               'log_interval': 10,
+               'log_mode': 'normal',
+               'num_workers': 2,
+               'save_checkpoints': True,
+               'save_every': 10,
+               'save_loss': True,
+               'save_metrics': True,
+               'save_plots': True,
+               'seeds': [0, 1, 2]},
+ 'grid_params': {'models.main': {'id': 'dn_cnn',
+                                 'label': 'dn_cnn',
+                                 'params': {'bias': True,
+                                            'depth': 17,
+                                            'in_channels': 1,
+                                            'n_channels': 64,
+                                            'out_channels': 1,
+                                            'weights': 'external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth'},
+                                 'type': 'dn_cnn'}},
+ 'meta': {'exp_id': '000',
+          'project': 'Phase_Aware_Scattering_2026',
+          'project_description': 'Complete experimental campaign for '
+                                 'Phase-Aware Scattering-Inspired \n'
+                                 'Encoder-Decoders. Covers denoising, '
+                                 'segmentation, ablations, SOTA \n'
+                                 'comparisons, hyperparameter sensitivity, '
+                                 'stability, efficiency, and \n'
+                                 'reproducibility studies.\n',
+          'study_description': 'Standard U-Net baseline in denoising.',
+          'study_name': 'S1a_TEST_Denoising_Baseline'},
+ 'paths': {'data': '/nfs/homes/ghassen.marrakchi/Datasets/Data/RAW',
+           'log': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'models': '/nfs/homes/ghassen.marrakchi/Models/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'plots': '/nfs/homes/ghassen.marrakchi/Plots/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'results': '/nfs/homes/ghassen.marrakchi/Results/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'root_output': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'run': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1a_TEST_Denoising_Baseline/000',
+           'seperate': True}}
+/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/S1a_TEST_Denoising_Baseline/000/seed_0/attempt_2/epoch200_global005000.pth
+{'bias': True,
+ 'depth': 17,
+ 'in_channels': 1,
+ 'n_channels': 64,
+ 'out_channels': 1,
+ 'weights': 'external/dncnn/pretraind_ckpt/grayscale_sigma_25.pth'}
+DnCNN(
+  (dncnn): Sequential(
+    (0): Conv2d(1, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (1): ReLU(inplace=True)
+    (2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (3): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (4): ReLU(inplace=True)
+    (5): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (6): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (7): ReLU(inplace=True)
+    (8): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (9): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (10): ReLU(inplace=True)
+    (11): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (12): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (13): ReLU(inplace=True)
+    (14): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (15): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (16): ReLU(inplace=True)
+    (17): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (18): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (19): ReLU(inplace=True)
+    (20): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (21): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (22): ReLU(inplace=True)
+    (23): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (24): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (25): ReLU(inplace=True)
+    (26): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (27): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (28): ReLU(inplace=True)
+    (29): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (30): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (31): ReLU(inplace=True)
+    (32): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (33): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (34): ReLU(inplace=True)
+    (35): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (36): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (37): ReLU(inplace=True)
+    (38): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (39): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (40): ReLU(inplace=True)
+    (41): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (42): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (43): ReLU(inplace=True)
+    (44): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    (45): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (46): ReLU(inplace=True)
+    (47): Conv2d(64, 1, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  )
+)
+
+--- Model Profiling Report ---
+total_params_M           :     0.5571
+gmacs                    :     9.1415
+gflops_approx            :    18.2830
+gflops_fvcore            :     9.1100
+latency_ms               :     1.6440
+peak_memory_mb           :   786.3169
+throughput_fps           :   608.2646
+activation_sparsity      :     0.0000
+# ======= DSWN ==============
+{'core': {'data': {'main': {'id': 'denoising_bsd_standard',
+                            'params': {'color': 'grayscale',
+                                       'crop_size': 128,
+                                       'sigma': 25,
+                                       'subset_fraction': 1.0},
+                            'source': 'BSD400/BSD68',
+                            'splits': ['train', 'val', 'test'],
+                            'type': 'denoising_bsd_standard'}},
+          'loss': {'main': {'id': 'l1_standard',
+                            'params': {'reduction': 'mean'},
+                            'type': 'l1_standard'}},
+          'metrics': {'error': {'id': 'mae_standard', 'params': {}},
+                      'restoration': {'id': 'restoration_metrics_standard',
+                                      'params': {'data_range': 1.0,
+                                                 'include_lpips': False}}},
+          'models': {'main': {'id': 'dswn',
+                              'label': 'dswn',
+                              'params': {},
+                              'type': 'dswn'}},
+          'optimizer': {'main': {'id': 'adam_standard',
+                                 'params': {'adam_betas': [0.9, 0.999],
+                                            'adam_lr': '1e-4'},
+                                 'type': 'adam_standard'}},
+          'pattern': 'supervised_pattern_standard',
+          'phases': {'test': {'batch_size': 1},
+                     'train': {'batch_size': 8, 'epochs': 200},
+                     'val': {'batch_size': 1}}},
+ 'execution': {'cuda': True,
+               'dispatch': 'internal',
+               'log_interval': 10,
+               'log_mode': 'normal',
+               'num_workers': 2,
+               'save_checkpoints': True,
+               'save_every': 10,
+               'save_loss': True,
+               'save_metrics': True,
+               'save_plots': True,
+               'seeds': [0, 1, 2]},
+ 'grid_params': {'models.main': {'id': 'dswn',
+                                 'label': 'dswn',
+                                 'params': {},
+                                 'type': 'dswn'}},
+ 'meta': {'exp_id': '000',
+          'project': 'Phase_Aware_Scattering_2026',
+          'project_description': 'Complete experimental campaign for '
+                                 'Phase-Aware Scattering-Inspired \n'
+                                 'Encoder-Decoders. Covers denoising, '
+                                 'segmentation, ablations, SOTA \n'
+                                 'comparisons, hyperparameter sensitivity, '
+                                 'stability, efficiency, and \n'
+                                 'reproducibility studies.\n',
+          'study_description': 'Wavelet-Based Methods baseline in denoising.',
+          'study_name': 'S1c_Denoising_Wavelets_Baseline'},
+ 'paths': {'data': '/nfs/homes/ghassen.marrakchi/Datasets/Data/RAW',
+           'log': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'models': '/nfs/homes/ghassen.marrakchi/Models/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'plots': '/nfs/homes/ghassen.marrakchi/Plots/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'results': '/nfs/homes/ghassen.marrakchi/Results/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'root_output': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'run': '/nfs/homes/ghassen.marrakchi/Runs/Phase_Aware_Scattering_2026/S1c_Denoising_Wavelets_Baseline/000',
+           'seperate': True}}
+/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/S1c_Denoising_Wavelets_Baseline/000/seed_0/attempt_3/epoch200_global005000.pth
+{}
+Adding external source to sys.path: /nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/src/../external/dswn
+Attempting to load external model: DSWN from dswn
+Import Path: network | Params: ['opt']
+DSWNWrapper(
+  (model): ExternalModelWrapper(
+    (model): DSWN(
+      (DWT): DWTForward()
+      (IDWT): DWTInverse()
+      (E1): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(3, 160, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (E2): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(12, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (E3): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(48, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (E4): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(192, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (BottleNeck): Sequential(
+        (0): ResConv2dLayer(
+          (conv2d): Sequential(
+            (0): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+            (1): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+          )
+        )
+        (1): ResConv2dLayer(
+          (conv2d): Sequential(
+            (0): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+            (1): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+          )
+        )
+        (2): ResConv2dLayer(
+          (conv2d): Sequential(
+            (0): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+            (1): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+          )
+        )
+        (3): ResConv2dLayer(
+          (conv2d): Sequential(
+            (0): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+            (1): Conv2dLayer(
+              (pad): ReflectionPad2d((1, 1, 1, 1))
+              (conv2d): SpectralNorm(
+                (module): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), bias=False)
+              )
+            )
+          )
+        )
+      )
+      (blockDMT11): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(320, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(480, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(640, 320, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT12): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(320, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(480, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(640, 320, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT13): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(320, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(480, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(640, 320, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT14): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(320, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(480, 160, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(640, 320, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT21): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(512, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(768, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(1024, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT31): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(512, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(768, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(1024, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (blockDMT41): Sequential(
+        (0): _DCR_block(
+          (conv_1): Conv2d(256, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu1): PReLU(num_parameters=1)
+          (conv_2): Conv2d(384, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu2): PReLU(num_parameters=1)
+          (conv_3): Conv2d(512, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (relu3): PReLU(num_parameters=1)
+        )
+      )
+      (D1): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(256, 1024, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (D2): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(512, 1024, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (D3): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): PReLU(num_parameters=1)
+        (conv2d): SpectralNorm(
+          (module): Conv2d(512, 640, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (D4): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): Tanh()
+        (conv2d): SpectralNorm(
+          (module): Conv2d(320, 3, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (D5): Conv2dLayer(
+        (pad): ReflectionPad2d((1, 1, 1, 1))
+        (activation): Tanh()
+        (conv2d): SpectralNorm(
+          (module): Conv2d(320, 3, kernel_size=(3, 3), stride=(1, 1), bias=False)
+        )
+      )
+      (S1): Conv2dLayer(
+        (pad): ReflectionPad2d((0, 0, 0, 0))
+        (conv2d): SpectralNorm(
+          (module): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        )
+      )
+      (S2): Conv2dLayer(
+        (pad): ReflectionPad2d((0, 0, 0, 0))
+        (conv2d): SpectralNorm(
+          (module): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        )
+      )
+      (S3): Conv2dLayer(
+        (pad): ReflectionPad2d((0, 0, 0, 0))
+        (conv2d): SpectralNorm(
+          (module): Conv2d(320, 320, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        )
+      )
+      (S4): Conv2dLayer(
+        (pad): ReflectionPad2d((0, 0, 0, 0))
+        (conv2d): SpectralNorm(
+          (module): Conv2d(320, 320, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        )
+      )
+    )
+  )
+)
+
+--- Model Profiling Report ---
+total_params_M           :    45.3622
+gmacs                    :   236.0981
+gflops_approx            :   472.1962
+gflops_fvcore            :   258.9495
+latency_ms               :    15.4952
+peak_memory_mb           :  1136.7285
+throughput_fps           :    64.5361
+activation_sparsity      :     0.0000
+Execution time: 15 seconds

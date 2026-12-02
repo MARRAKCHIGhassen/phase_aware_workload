@@ -1,0 +1,40 @@
+template:
+  pattern: supervised
+  training:
+    epochs: 1
+    optimizer:
+      id: adam
+      lr: 0.001
+grid:
+  training.optimizer.lr:
+  - 0.01
+  - 0.001
+meta:
+  name: Study_BETA
+  description: Testing Grid Expansion
+  project: VerificationProject
+  project_description: End-to-End Pipeline Verification
+overrides:
+  execution:
+    seeds:
+    - 42
+    - 34
+    num_workers: 1
+    dispatch: external
+    cuda: false
+    save_loss: true
+    save_metrics: true
+    save_checkpoints: true
+    save_plots: true
+    save_every: 10
+    log_interval: 10
+    log_mode: normal
+  paths:
+    seperate: true
+    root_output: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/VerificationProject/Study_BETA
+    data: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Datasets/Data/Processed
+    results: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Results/VerificationProject/Study_BETA
+    run: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/VerificationProject/Study_BETA
+    models: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Models/VerificationProject/Study_BETA
+    plots: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Plots/VerificationProject/Study_BETA
+    log: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/VerificationProject/Study_BETA

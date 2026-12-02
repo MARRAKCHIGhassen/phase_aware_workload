@@ -1,0 +1,37 @@
+meta:
+  project: StudyTestProj
+  study_name: SoloStudy
+  study_description: Testing Study Mode
+  exp_id: '001'
+execution:
+  seeds:
+  - 99
+  - 108
+  num_workers: 2
+  dispatch: external
+  cuda: false
+  save_loss: true
+  save_metrics: true
+  save_checkpoints: true
+  save_plots: true
+  save_every: 10
+  log_interval: 10
+  log_mode: normal
+paths:
+  seperate: true
+  root_output: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/StudyTestProj/SoloStudy/001
+  data: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Datasets/Data/Processed
+  results: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Results/StudyTestProj/SoloStudy/001
+  run: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/StudyTestProj/SoloStudy/001
+  models: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Models/StudyTestProj/SoloStudy/001
+  plots: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Plots/StudyTestProj/SoloStudy/001
+  log: /run/user/1000/gvfs/sftp:host=magi.univ-paris13.fr,port=2822/nfs/homes/ghassen.marrakchi/Scripts/phase_aware_final/test_outputs/StudyTestProj/SoloStudy/001
+core:
+  pattern: supervised
+  training:
+    epochs: 5
+    optimizer:
+      id: sgd
+      lr: 0.1
+grid_params:
+  training.optimizer.lr: 0.1

@@ -1,0 +1,53 @@
+# demo.yaml
+meta:
+  project: "DeepOps_Demo"
+  study_name: "FirstRun"
+  exp_id: "test_001"
+
+paths:
+  root_output: "./test_outputs"
+  data: "./data"
+
+execution:
+  seeds: [42]           # Run one seed
+  num_workers: 0        # 0 = Main process (good for debugging)
+  dispatch: "sequential"
+  cuda: False           # CPU for the demo
+  log_mode: "normal"    # Print logs to terminal so you can see them!
+
+core:
+  pattern: "supervised"
+  
+  data:
+    train: 
+      id: "synthetic"
+      params: 
+        size: 1000
+    val:   
+      id: "synthetic"
+      params: 
+        size: 200
+
+  models:
+    main: 
+      id: "mlp"
+      params: 
+        in_features: 10
+        hidden_dim: 32
+
+  optimizer:
+    main: 
+      id: "adam"
+      params: 
+        lr: 0.01
+
+  loss:
+    main: 
+      id: "mse"
+
+  metrics:
+    val_mae: 
+      id: "mae" # Uses our new metric
+
+  training:
+    max_epochs: 5

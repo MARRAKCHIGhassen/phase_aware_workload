@@ -1,0 +1,122 @@
+# ==============================================================================
+# CAMPAIGN CONFIGURATION: STRESS TEST
+# ==============================================================================
+meta:
+  project: "DeepOps_Ultimate_Stress"
+  author: "Admin"
+  description: "Stress test with Parallelism, I/O saturation, and Folder Separation."
+
+# ------------------------------------------------------------------------------
+# 1. GLOBAL EXECUTION DEFAULTS
+# ------------------------------------------------------------------------------
+globals:
+  execution:
+    seeds: [1001, 1002, 1003, 1004] # 4 Concurrent Seeds
+    num_workers: 4                  # 4 Parallel Workers
+    dispatch: "parallel"            # Multiprocessing Pool
+    cuda: false
+    
+    # I/O SATURATION
+    save_loss: true
+    save_metrics: true
+    save_checkpoints: true          # Heavy write operations
+    save_plots: false
+    save_every: 2                   # Frequent writes
+    log_interval: 5
+    log_mode: "normal"                # Critical for parallel execution
+    
+  paths:
+    # FOLDER SEPARATION
+    seperate: true                  # Forces creation of sub-folders (models/, results/, etc.)
+    root_output: "./test_outputs"
+    data: "data"
+    results: "results"
+    run: "run_info"
+    models: "checkpoints"
+    plots: "visuals"
+    log: "logs"
+
+# ------------------------------------------------------------------------------
+# 2. DATASETS REGISTRY
+# ------------------------------------------------------------------------------
+datasets:
+  synthetic:
+    type: "synthetic"       # Variant ID from synthetic.py
+    source: "generated"
+    params: 
+      size: 10000           # Large dataset (Memory Stress)
+      in_features: 128      # High dimensionality
+    preprocess: {}
+    train_augmentation: {}
+    val_test_augmentation: {}
+
+# ------------------------------------------------------------------------------
+# 3. MODELS REGISTRY
+# ------------------------------------------------------------------------------
+models:
+  mlp:
+    name: "Heavy MLP"
+    type: "mlp"             # Variant ID from mlp.py
+    params:
+      in_features: 128      # Matches data
+      hidden_dim: 256       # Large Matrix Ops
+      out_features: 1
+
+# ------------------------------------------------------------------------------
+# 4. LOSSES REGISTRY
+# ------------------------------------------------------------------------------
+losses:
+  mse:
+    type: "mse"             # Variant ID from mse.py
+    params: {}
+
+# ------------------------------------------------------------------------------
+# 5. OPTIMIZERS REGISTRY
+# ------------------------------------------------------------------------------
+optimizers:
+  weight_decay_adam:
+    type: "weight_decay_adam" # Variant ID from optimizer_adam.py (Directly named)
+    params: 
+      adam_lr: 0.001
+      adam_weight_decay: 0.01
+
+# ------------------------------------------------------------------------------
+# 6. STUDY REGISTRY
+# ------------------------------------------------------------------------------
+studies:
+  - name: "Grid_Scaling"
+    description: "Varying LR and Batch Size under load"
+    template:
+      pattern: "supervised"
+      
+      # Linking Registry definitions to Roles
+      data: 
+        train: {id: "synthetic"}
+        val:   {id: "synthetic", params: {size: 2000}} # Override param
+      
+      models: 
+        main: {id: "mlp"}
+      
+      loss: 
+        main: {id: "mse"}
+      
+      optimizer: 
+        main: {id: "weight_decay_adam"}
+      
+      # Metrics don't have a separate registry in the template, usually defined inline or via global defaults
+      # Assuming standard inline definition for metrics if not in registry
+      metrics:
+        val_mae: {id: "mae"} 
+      
+      phases:
+        training: 
+          max_epochs: 15
+          early_stopping: true
+          patience: 4
+        validation: true
+        test: false
+
+    # The Grid: 2 Options * 4 Seeds = 8 Total Experiments running in parallel chunks of 4
+    grid:
+      # Modifying the optimizer params defined in the registry
+      optimizers.weight_decay_adam.params.adam_lr: [1e-3, 1e-4]

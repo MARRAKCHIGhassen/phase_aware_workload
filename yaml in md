@@ -1,0 +1,270 @@
+Here is the definitive, finite list of **15 Studies** that covers your entire experimental campaign.
+
+This list incorporates all your original requests (Groups A–F), splits incompatible models (U-Net vs. Scattering) to prevent crashes, and includes the critical SOTA and Sensitivity analyses we discussed.
+
+### **Phase 0: System Audit**
+
+#### **S0: System Profiling**
+
+* **Goal:** Generate the "Physics & Cost" report (Parameters, Latency, Receptive Field, Spectral Decay).
+* **Pattern:** `ProfilingPattern` (Static Analysis, No Training).
+* **Models:** All Models (M1–M10, SwinIR, DnCNN, TransUNet, SwinUnet).
+* **Output:** `system_profile_report.json`.
+
+---
+
+### **Phase 1: Denoising Campaign (BSD68)**
+
+#### **S1a: Denoising Baseline**
+
+* **Goal:** Establish the standard U-Net baseline performance.
+* **Pattern:** `SupervisedPattern`.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **Models:** **M1** (Standard U-Net).
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM).
+* **Training:** 200 epochs, batch size 16.
+
+#### **S1b: Scattering Internal Ablation**
+
+* **Goal:** Determine if Phase-Awareness () outperforms Magnitude-only () and Canonical Scattering ().
+* **Constraint:** All models here accept `J` and `L` parameters.
+* **Pattern:** `SupervisedPattern`.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **Models:** **M2, M3, M4, M5, M6** (All variants of `PhaseAwareUNet`).
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM).
+* **Training:** 200 epochs, batch size 16.
+
+#### **S2: Structure Shuffling**
+
+* **Goal:** Verify performance comes from the *structure* of the phase, not just parameter count.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6** (Correct), **M7a, M7b, M7c** (Shuffled inputs/skips).
+* **data:** `BSD`, σ=25.
+* **Optimizer:** Adam, LR=1e‑3.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM).
+* **Training:** 200 epochs, batch size 16.
+
+#### **S3: Denoising Phase Regularization**
+
+* **Goal:** Measure impact of enforcing explicit phase alignment.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6** (Phase-Aware) only.
+* **data:** `BSD`, σ=25.
+* **Optimizer:** Adam, LR=1e‑3.
+* **Loss:** `l1_phase`, Lambda_phase ∈ {0, 1e-2, 25e-2}, Lambda_align ∈ {0, 5e-2, 25e-2}.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM).
+* **Training:** 200 epochs, batch size 16.
+
+#### **S4: Denoising SOTA Benchmarking**
+
+* **Goal:** Compare against external state-of-the-art.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** {M6, M9, M10, DnCNN, SwinIR}.
+* **data:** `BSD`, σ=25.
+* **Optimizer:** Adam, LR=1e‑3.
+* **Loss:** `l1` (or SSIM for SwinIR).
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM).
+* **Training:** 200 epochs, batch size 16.
+
+#### **S5: Noise Robustness (Sigma)**
+
+* **Goal:** Test adaptability to varying noise levels.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** {**M1** (Baseline), **M6** (Proposed), M9}.
+* **Optimizer:** Adam, LR=1e‑3.
+* **data:** `BSD`, σ ∈ {15, 25, 50}.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM) **vs σ**.
+* **Training:** 200 epochs, batch size 16.
+
+#### **S6: Denoising Stability (Inference)**
+
+* **Goal:** Quantify invariance to input rotation (The "Siamese" Test).
+* **Pattern:** **`StabilityPattern`** (Inference Only).
+* **Models:** **M1, M6**.
+* **data:** `BSD`, σ=25.
+* **Loss:** None.
+* **Metrics:** `StabilityMetrics` (Relative Error, Cosine Similarity).
+* **Training:** 0 epochs, batch size 16.
+* **Grid Search:**
+  * **Transforms:** clean, rot_15, rot_30, rot_45, rot_90.
+
+#### **S7a: Sensitivity to Scale (J)**
+
+* **Goal:** Analyze dependence on the scattering scale parameter.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**, J ∈ {2, 3, 4}, L=8, slant=5e-1.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+
+#### **S7b: Sensitivity to Orientation (L)**
+
+* **Goal:** Analyze dependence on the scattering scale parameter.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**, J=3, L ∈ {4, 8, 16}, slant=5e-1.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+
+#### **S7c: Sensitivity to Slant (Slant)**
+
+* **Goal:** Analyze dependence on the scattering scale parameter.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**, J=3, L=8, slant ∈ {0.0, 5e-1, 1.0}.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+
+
+#### **S8: Sensitivity to Capacity (Width)**
+
+* **Goal:** Fairness check against U-Net (Parameter/FLOPs parity).
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+* **Grid Search:**
+  * **base_channels:** `base_channels` ∈ {32, 64, 128} .
+
+#### **S9: Sensitivity to Gating**
+
+* **Goal:** Analyze the "Phase Gating" mechanism.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**.
+* **Optimizer:** Adam, LR ∈ {1e‑3, 5e‑4}.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+* **Grid Search:**
+  * **gate_kernel_size:** `gate_kernel_size` ∈ {1, 3} .
+
+---
+
+### **Phase 2: Segmentation Campaign (ISIC 2018)**
+
+#### **S10a: Segmentation Baseline**
+
+* **Goal:** Standard U-Net baseline on medical images.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M1** (Standard U-Net).
+* **Optimizer:** Adam, LR ∈ {1e‑4, 5e‑5}.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics` (Dice, IoU).
+* **Training:** 100 epochs, batch size 8.
+
+#### **S10b: Segmentation Scattering Ablation**
+
+* **Goal:** Evaluate scattering variants on segmentation tasks.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M2, M3, M4, M5, M6**.
+* **Optimizer:** Adam, LR ∈ {1e‑4, 5e‑5}.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics` (Dice, IoU).
+* **Training:** 100 epochs, batch size 8.
+
+#### **S11a: Segmentation Shuffling**
+
+* **Goal:** Structure validation on masks.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6, M7a, M7b, M7c**.
+* **Optimizer:** Adam, LR=1e‑4.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics`.
+* **Training:** 100 epochs, batch size 8.
+
+#### **S11b: Segmentation Wavelets**
+
+* **Goal:** Compare M6 vs Classical Wavelet U-Nets.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6, M9, M10**.
+* **Optimizer:** Adam, LR=1e‑4.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics`.
+* **Training:** 100 epochs, batch size 8.
+
+#### **S12: Segmentation Phase Regularization**
+
+* **Goal:** Test if phase coherence improves boundary delineation.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6** (Only).
+* **Optimizer:** Adam, LR=1e‑4.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce_phase`, Lambda_dice=5e-1, Lambda_ce=5e-1, Lambda_phase ∈ {0, 1e-2, 25e-2}, Lambda_align ∈ {0, 5e-2, 25e-2}.
+* **Loss:** `dice_ce_phase` (Dice + CE + PhaseTV + PhaseAlign).
+* **Metrics:** `SegmentationMetrics`.
+* **Training:** 100 epochs, batch size 8.
+
+#### **S13: Segmentation SOTA Benchmarking**
+
+* **Goal:** Compare against Vision Transformers.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M1, M2, M6, TransUNet, SwinUnet.**.
+* **Optimizer:** Adam, LR ∈ {1e‑4, 5e‑5}.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics`.
+* **Training:** 100 epochs, batch size 8.
+
+#### **S14: Segmentation Sens. Capacity**
+
+* **Goal:** Fairness check (Width)..
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M6**.
+* **Optimizer:** Adam, LR=1e‑4.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `SegmentationMetrics`.
+* **Training:** 100 epochs, batch size 8.
+* **Grid Search:**
+  * **base_channels:** `base_channels` ∈ {32, 64, 128} .
+
+
+---
+
+### **Phase 3: Global Analysis**
+
+#### **S16a: Data Efficiency (Denoising)**
+
+* **Goal:** Prove Inductive Bias benefit in low-data regimes.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M1** (Baseline), **M6** (Proposed).
+* **Optimizer:** Adam, LR=1e‑3.
+* **data:** `BSD`, σ=25.
+* **Loss:** `l1`.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 200 epochs, batch size 16.
+* **Grid Search:**
+  * **subset_fraction:** `subset_fraction` ∈ {0.1, 0.25, 0.5, 1.0} .
+
+#### **S16b: Data Efficiency (Segmentation)**
+
+* **Goal:** Prove Inductive Bias benefit in low-data regimes.
+* **Pattern:** `SupervisedPattern`.
+* **Models:** **M1** (Baseline), **M6** (Proposed).
+* **Optimizer:** Adam, LR=1e‑4.
+* **data:** `ISIC`.
+* **Loss:** `dice_ce`, Lambda_dice=5e-1, Lambda_ce=5e-1.
+* **Metrics:** `RestorationMetrics` (PSNR, SSIM)
+* **Training:** 150 epochs, batch size 8.
+* **Grid Search:**
+  * **subset_fraction:** `subset_fraction` ∈ {0.1, 0.25, 0.5, 1.0} .

@@ -1,0 +1,37 @@
+--- FULLY COMPLETED
+S1a_TEST_Denoising_Baseline
+
+------ PARTIALLY REST | After time out
+S2a_Denoising_Scattering_Internal_Ablation | 000, 002, 003, 005, 006
+S3a_Denoising_Structure_Shuffling | 001
+S5a_D_Denoising_Scale_Sensitivity | 001, 002
+S6a_Denoising_Data_Efficiency | 001
+
+---
+--- PARTIALLY REST | After space management 
+
+---
+--- COMPLETLY TO BE RELAUNCHED | After time out 
+
+---
+--- COMPLETLY TO BE RELAUNCHED | After space management 
+S1a_FINE_TUNE_Denoising_Baseline
+S1b_TRAIN_Segmentation_Baseline
+S1b_FINE_TUNE_Segmentation_Baseline
+S1c_Denoising_Wavelets_Baseline
+S1d_Segmentation_Wavelets_Baseline
+S2b_Segmentation_Scattering_Internal_Ablation
+S3b_Segmentation_Structure_Shuffling
+S4a_Denoising_Phase_Regularization
+
+
+
+S5a_D_Denoising_Scale_Sensitivity
+S5b_D_Denoising_Orientation_Sensitivity
+S5c_D_Denoising_Slant_Sensitivity
+S5e_D_Denoising_Gating_Sensitivity
+S6a_Denoising_Data_Efficiency
+---
+
+=> Generate sbatches
+=> Relaunch config file

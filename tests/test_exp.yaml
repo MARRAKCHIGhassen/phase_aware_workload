@@ -1,0 +1,20 @@
+meta:
+  project: "ExpTestProj"
+  study_name: "ManualRun"
+  exp_id: "999"
+
+execution:
+  dispatch: "external"
+  seeds: [123]
+  num_workers: 1
+  log_mode: "normal"
+
+paths:
+  seperate: true
+  root_output: "./test_outputs"
+
+core:
+  pattern: "supervised"
+  training:
+    epochs: 1
+    optimizer: {id: "adam", lr: 0.0001}

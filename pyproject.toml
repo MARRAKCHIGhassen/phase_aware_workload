@@ -1,0 +1,112 @@
+# ----------------------------------
+# BUILD SYSTEM
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phase_aware"
+version = "0.1.0.dev0"
+description = "Phase Aware"
+license = {file = "LICENSE"}
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+]
+
+authors = [
+  {name = "Ghassen MARRAKCHI", email = "ghassenmarrakchi@gmail.com"},
+]
+maintainers = [
+  {name = "Ghassen MARRAKCHI", email = "ghassenmarrakchi@gmail.com"},
+]
+
+classifiers = [
+    "Environment :: GPU",
+
+    "Framework :: Matplotlib",
+    "Framework :: tox"   ,
+    "Framework :: Pytest",
+    "Framework :: Flake8",
+
+    "Development Status :: 4 - Beta",
+
+    "Intended Audience :: Science/Research"      ,
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Developers"            ,
+
+    "License :: OSI Approved :: MIT License",
+
+    "Operating System :: OS Independent",
+
+    "Programming Language :: Python :: 3"                        ,
+    "Programming Language :: Python :: Implementation :: CPython",
+
+    "Topic :: Education"                                          ,
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"  ,
+    "Topic :: Scientific/Engineering :: Image Processing"         ,
+    "Topic :: Scientific/Engineering :: Information Analysis"     ,
+    "Topic :: Software Development :: Libraries :: Python Modules",   
+]
+
+keywords = [
+  "cloud",
+  "ML",
+  "DL",
+]
+
+[project.urls]
+Homepage      = "https://frame_theo.github.io"
+Documentation = "https://frame_theo.io/docs"
+Repository    = "https://github.com/MARRAKCHIGhassen/Frame_Theo"
+Issues        = "https://github.com/MARRAKCHIGhassen/Frame_Theo/issues"
+Changelog     = "https://github.com/MARRAKCHIGhassen/Frame_Theo/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "mypy"      ,
+    "flake8"          ,
+    "flake8-pyproject",
+    "pytest"    ,
+    "pytest-cov",
+    "tox",
+    "sphinx>=7.3"     ,
+    "sphinx_rtd_theme",
+    "pylint",  # This includes pyreverse
+    "black",
+    "hypothesis",
+]
+
+[project.scripts]
+phase_aware = "phase_aware.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["phase_aware*"]
+
+[tool.mypy]
+mypy_path = "src"
+check_untyped_defs = true
+disallow_any_generics = true
+strict_equality = true
+no_implicit_optional = true
+no_implicit_reexport = true
+ignore_missing_imports = true
+show_error_codes = true
+warn_redundant_casts = true
+warn_return_any = true
+warn_unreachable = true
+warn_unused_configs = true
+
+[tool.flake8]
+ignore = [
+  "E303",
+]
+max-line-length = 160
+count = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

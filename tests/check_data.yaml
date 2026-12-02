@@ -1,0 +1,79 @@
+# tests/check_data.yaml
+meta:
+  project: "Data_Verification"
+  study_name: "Loader_Sanity_Check"
+  description: "Verifies ISIC RGB and BSD Rotation logic."
+
+globals:
+  execution:
+    seeds: [1001]
+    # FIX 1: Run sequentially so the experiment can spawn its own data workers
+    # dispatch: "sequential" 
+    # FIX 2: Use 4 workers to load data fast (now allowed in sequential mode)
+    # num_workers: 4
+    dispatch: "parallel"
+    num_workers: 4          # This will now be respected!
+    persistent_workers: true # Optional: keeps workers alive (faster)
+    prefetch_factor: 2
+    cuda: True
+    save_loss: false # Not needed
+  paths:
+    root_output: "test_outputs/debug_data"
+    data: "../../Datasets/Data/RAW/"
+
+# Define the datasets exactly as used in the real campaign
+datasets:
+  bsd_check:
+    type: "denoising"
+    source: "bsd_check"
+    params: 
+      sigma: 25.0
+      crop_size: 128
+      fixed_rotation: 45.0 # Test if the new rotation logic works
+      subset_fraction: 0.1 # Small subset for speed
+
+  isic_check:
+    type: "segmentation"
+    source: "isic_check" # Maps to 'isic' id in your registry
+    params: 
+      image_size: 256
+      grayscale: False # Test RGB loading
+      subset_fraction: 0.1
+
+models:
+  # Dummy model just to satisfy builder (Pattern won't use it)
+  dummy: { name: "unet", type: "unet" } 
+
+studies:
+  - name: "Verify_BSD_Rotation"
+    description: "Check BSD dataset applies fixed rotation correctly."
+    template:
+      pattern: "debug_data_pattern" # Uses your new pattern
+      data: 
+        train: 
+          # FIX: Use DIRECT ID "bsd" to prevent parameter overwriting
+          id: "bsd_check"
+          params: { train: True, sigma: 50.0, crop_size: 128, subset_fraction: 1.0 }
+        # Validation should NOT have rotation applied if train=False logic works
+        val:
+          id: "bsd_check"
+          params: { train: False, sigma: 50.0, fixed_rotation: 47.0, subset_fraction: 1.0 }
+      models: { main: { id: "unet" } } # Ignored by pattern
+      optimizer: { main: { id: "adam" } } # Ignored
+      phases:
+        training: {max_epochs: 1, batch_size: 1}
+
+  - name: "Verify_ISIC_RGB"
+    description: "Check ISIC dataset loads RGB images correctly."
+    template:
+      pattern: "debug_data_pattern"
+      data: 
+        train: 
+          id: "isic_check"
+          params: { train: True, image_size: 256, grayscale: False, subset_fraction: 1.0 }
+        val: 
+          id: "isic_check"
+          params: { train: False, image_size: 256, grayscale: False, subset_fraction: 1.0 }
+      models: { main: { id: "unet" } }
+      phases:
+        training: {max_epochs: 1, batch_size: 64}

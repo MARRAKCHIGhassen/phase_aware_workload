@@ -1,0 +1,14 @@
+defaults: &defaults
+  retries: 3
+  timeout: 30
+  region: eu
+
+service_a:
+  <<: *defaults
+  timeout: 10        # override locally
+  url: https://api.a.com
+
+service_b:
+  <<: *defaults
+  region: us         # different override
+  url: https://api.b.com
